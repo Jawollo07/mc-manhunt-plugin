@@ -1607,7 +1607,9 @@ public final class ArenaManagementMenu implements Listener {
     private void openBedrockSetupAfterTeleport(Player player, String templateId) {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             try {
-                Arena arena = plugin.getArenaService().find(templateId).orElseGet(() -> null);
+                Arena arena = plugin.getArenaService().findAll().stream()
+                        .filter(candidate -> candidate.worldName().equalsIgnoreCase(templateId))
+                        .findFirst().orElse(null);
                 if (arena != null && player.isOnline()) openBedrockSetup(player, arena.id());
                 else if (player.isOnline()) openBedrockTemplates(player);
             } catch (SQLException ignored) { }
