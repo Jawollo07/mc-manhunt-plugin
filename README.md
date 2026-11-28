@@ -138,3 +138,8 @@ general:
 ## Lizenz
 
 Eine Lizenzdatei ist derzeit nicht Bestandteil des Repositorys. Bitte kläre die Nutzungs- und Weiterverteilungsrechte vor einer Weitergabe des Plugins mit dem Projektinhaber.
+
+
+### Bedrock compatibility
+
+With Geyser and Floodgate installed, Bedrock players receive native Cumulus forms for the lobby, admin controls, player overview, arena setup, mode settings, team spawnpoints, random-loot pool and team loadouts. Java players continue using the existing inventory menus. Floodgate is an optional dependency; the plugin remains usable without it. For Bedrock team loadouts, prepare the desired items in your player inventory and save that inventory for the selected team.
