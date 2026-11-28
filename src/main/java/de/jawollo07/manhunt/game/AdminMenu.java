@@ -146,7 +146,7 @@ public final class AdminMenu implements Listener {
             openBedrock(player);
             return;
         }
-        List<GamePlayer> participants = game.getPlayers();
+        List<GamePlayer> participants = new ArrayList<>(game.getPlayers());
         List<String> buttons = participants.stream().map(participant -> {
             String name = Bukkit.getOfflinePlayer(participant.getUniqueId()).getName();
             return (name == null ? participant.getUniqueId().toString().substring(0, 8) : name)
