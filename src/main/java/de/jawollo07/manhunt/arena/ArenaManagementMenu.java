@@ -1745,7 +1745,6 @@ public final class ArenaManagementMenu implements Listener {
                     selected -> {
                         if (selected >= 0 && selected < keys.size()) {
                             cycleModeSetting(player, arenaId, modeId, keys.get(selected));
-                            openBedrockModeSettings(player, arenaId, modeId);
                         }
                     });
         } catch (SQLException exception) {
