@@ -128,13 +128,14 @@ public final class ArenaRoundFeatures implements Listener {
         lastRandomEventSecond = elapsed;
         String selected = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
         int duration = clamp(game.getArena().modeIntSetting("general", "random_events_duration_seconds", 30), 5, 600);
+        int amplifier = clamp(game.getArena().modeIntSetting("general", "random_events_amplifier", 0), 0, 4);
         PotionEffectType type = effectType(selected);
         if (type == null) return;
         for (GamePlayer participant : game.getPlayers()) {
             if (participant.getStatus() != PlayerStatus.PLAYING) continue;
             Player player = Bukkit.getPlayer(participant.getUniqueId());
             if (player == null || !player.isOnline()) continue;
-            player.addPotionEffect(new PotionEffect(type, duration * 20, 0, false, true, true));
+            player.addPotionEffect(new PotionEffect(type, duration * 20, amplifier, false, true, true));
         }
         broadcast(game, "§dZufälliges Event: §f" + eventLabel(selected) + " §7(" + duration + " Sekunden)");
     }
