@@ -1,11 +1,13 @@
 package de.jawollo07.manhunt.game;
 
 import de.jawollo07.manhunt.ManHuntPlugin;
+import de.jawollo07.manhunt.arena.ArenaBounds;
 import de.jawollo07.manhunt.player.PlayerStatus;
 import de.jawollo07.manhunt.teams.Team;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -80,6 +82,11 @@ public final class ArenaRoundFeatures implements Listener {
         try {
             World world = plugin.getMapManager().getWorld(game.getMapInstance().orElseThrow());
             org.bukkit.WorldBorder border = world.getWorldBorder();
+            if (ArenaBounds.from(game.getArena()).isEmpty()) {
+                Location center = game.getArena().spawnPoint("default")
+                        .map(point -> point.toLocation(world)).orElseGet(world::getSpawnLocation);
+                border.setCenter(center.getX(), center.getZ());
+            }
             int configuredStart = clamp(game.getArena().modeIntSetting("general", "shrinking_border_start_size", 0), 0, 10000);
             double startSize = configuredStart > 0 ? configuredStart : border.getSize();
             if (!Double.isFinite(startSize) || startSize > 1000000.0) startSize = 500.0;
