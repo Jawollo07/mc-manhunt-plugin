@@ -39,8 +39,139 @@ public final class AdminMenu implements Listener {
             player.sendMessage("§cDafür hast du keine Berechtigung.");
             return;
         }
+        if (plugin.getBedrockMenuService().isBedrock(player)) {
+            openBedrock(player);
+            return;
+        }
         if (plugin.getGameManager().getActiveGame().isPresent()) openOverview(player);
         else openModes(player);
+    }
+
+    private void openBedrock(Player player) {
+        Game game = plugin.getGameManager().getActiveGame().orElse(null);
+        if (game != null) {
+            List<String> buttons = new ArrayList<>();
+            List<String> actions = new ArrayList<>();
+            String content = "Modus: " + game.getMode().getDisplayName()
+                    + "\\nArena: " + game.getArena().displayName()
+                    + "\\nStatus: " + game.getState()
+                    + "\\nSpieler: " + game.getPlayerCount() + "/" + game.getSettings().maxPlayers();
+            if (game.getState() == GameState.WAITING || game.getState() == GameState.LOBBY) {
+                buttons.add("Countdown starten"); actions.add("start");
+                buttons.add("Teams verwalten"); actions.add("teams");
+            } else if (game.getState() == GameState.COUNTDOWN) {
+                buttons.add("Countdown abbrechen"); actions.add("cancel");
+                buttons.add("Teams verwalten"); actions.add("teams");
+            } else if (game.getState() == GameState.ENDING || game.getState() == GameState.RESETTING) {
+                buttons.add("Runde zurücksetzen"); actions.add("reset");
+            } else {
+                buttons.add("Runde stoppen"); actions.add("stop");
+            }
+            buttons.add("Spielerübersicht"); actions.add("players");
+            buttons.add("Arenen verwalten"); actions.add("arenas");
+            buttons.add("Aktualisieren"); actions.add("refresh");
+            plugin.getBedrockMenuService().show(player, "ManHunt • Admin", content, buttons, selected -> {
+                if (selected < 0 || selected >= actions.size()) return;
+                switch (actions.get(selected)) {
+                    case "start" -> Bukkit.dispatchCommand(player, "manhunt game start");
+                    case "cancel" -> Bukkit.dispatchCommand(player, "manhunt game cancel");
+                    case "stop" -> Bukkit.dispatchCommand(player, "manhunt game stop Admin-Steuerung");
+                    case "reset" -> Bukkit.dispatchCommand(player, "manhunt game reset");
+                    case "teams" -> openBedrockTeams(player);
+                    case "players" -> plugin.getPlayerOverviewMenu().open(player);
+                    case "arenas" -> plugin.getArenaManagementMenu().open(player);
+                    case "refresh" -> { }
+                }
+                if (player.isOnline() && !List.of("teams", "players", "arenas").contains(actions.get(selected))) openBedrock(player);
+            });
+            return;
+        }
+        List<GameModeFactory> modes = new ArrayList<>(plugin.getGameModeRegistry().getAll());
+        List<String> buttons = modes.stream().map(GameModeFactory::getDisplayName).toList();
+        if (buttons.isEmpty()) {
+            plugin.getBedrockMenuService().show(player, "ManHunt • Admin", "Keine Spielmodi registriert.",
+                    List.of("Arenen verwalten"), selected -> plugin.getArenaManagementMenu().open(player));
+            return;
+        }
+        plugin.getBedrockMenuService().show(player, "ManHunt • Modus wählen",
+                "Wähle den Spielmodus für die neue Runde.", buttons, selected -> {
+                    if (selected >= 0 && selected < modes.size()) openBedrockArenas(player, modes.get(selected).getId());
+                });
+    }
+
+    private void openBedrockArenas(Player player, String modeId) {
+        try {
+            List<Arena> arenas = plugin.getArenaService().findAll().stream()
+                    .filter(arena -> arena.supportsMode(modeId))
+                    .filter(arena -> {
+                        var template = plugin.getMapManager().inspectTemplate(arena.worldName());
+                        var mode = plugin.getGameModeRegistry().get(modeId).orElseThrow().createSession();
+                        return ArenaValidation.check(arena, mode, template.valid(), template.loaded()).ready();
+                    }).toList();
+            List<String> buttons = arenas.stream().map(Arena::displayName).toList();
+            if (buttons.isEmpty()) {
+                plugin.getBedrockMenuService().show(player, "ManHunt • Arena wählen",
+                        "Keine startbereite Arena für " + modeId + " gefunden.", List.of("Zurück"),
+                        selected -> openBedrock(player));
+                return;
+            }
+            plugin.getBedrockMenuService().show(player, "ManHunt • Arena wählen",
+                    "Spielmodus: " + modeId, buttons, selected -> {
+                        if (selected >= 0 && selected < arenas.size()) {
+                            openBedrockCreateOptions(player, modeId, arenas.get(selected));
+                        }
+                    });
+        } catch (SQLException | IllegalArgumentException exception) {
+            player.sendMessage("§cArenen konnten nicht geladen werden: " + exception.getMessage());
+        }
+    }
+
+    private void openBedrockCreateOptions(Player player, String modeId, Arena arena) {
+        List<Integer> limits = List.of(4, 6, 8, 10, 12, 16, 20, 24, 32);
+        List<String> buttons = limits.stream().map(value -> "Lobby mit " + value + " Plätzen").toList();
+        plugin.getBedrockMenuService().show(player, "ManHunt • Lobby erstellen",
+                "Modus: " + modeId + "\\nArena: " + arena.displayName()
+                        + "\\nDie Teamverteilung erfolgt automatisch.", buttons, selected -> {
+                    if (selected >= 0 && selected < limits.size()) {
+                        createGame(player, modeId, arena.id(), limits.get(selected), true);
+                    }
+                });
+    }
+
+    private void openBedrockTeams(Player player) {
+        Game game = plugin.getGameManager().getActiveGame().orElse(null);
+        if (game == null || (game.getState() != GameState.WAITING && game.getState() != GameState.LOBBY
+                && game.getState() != GameState.COUNTDOWN)) {
+            player.sendMessage("§cDie Teamverwaltung ist nur vor Spielbeginn verfügbar.");
+            openBedrock(player);
+            return;
+        }
+        List<GamePlayer> participants = game.getPlayers();
+        List<String> buttons = participants.stream().map(participant -> {
+            String name = Bukkit.getOfflinePlayer(participant.getUniqueId()).getName();
+            return (name == null ? participant.getUniqueId().toString().substring(0, 8) : name)
+                    + " • " + teamLabel(game.getLobbyTeamPreference(participant.getUniqueId()).orElse(""));
+        }).toList();
+        plugin.getBedrockMenuService().show(player, "ManHunt • Teams",
+                "Spieler auswählen, um den Teamwunsch zu wechseln. Die Teamgrößen bleiben begrenzt.",
+                buttons, selected -> {
+                    if (selected < 0 || selected >= participants.size()) return;
+                    GamePlayer participant = participants.get(selected);
+                    UUID id = participant.getUniqueId();
+                    List<String> keys = teamKeys(game.getMode().getId());
+                    String current = game.getLobbyTeamPreference(id).orElse("");
+                    int index = keys.indexOf(current);
+                    String next = index + 1 >= keys.size() ? "" : keys.get(index + 1);
+                    if (!next.isEmpty()) {
+                        int limit = teamPreferenceLimit(game, next);
+                        long assigned = game.getPlayers().stream()
+                                .filter(p -> !p.getUniqueId().equals(id))
+                                .filter(p -> game.getLobbyTeamPreference(p.getUniqueId()).orElse("").equals(next)).count();
+                        if (assigned >= limit) player.sendMessage("§cDieses Team ist bereits vollständig.");
+                        else game.setLobbyTeamPreference(id, next);
+                    } else game.setLobbyTeamPreference(id, null);
+                    openBedrockTeams(player);
+                });
     }
 
     private void openOverview(Player player) {
