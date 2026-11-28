@@ -42,11 +42,79 @@ public final class LobbyMenu implements Listener {
     }
 
     public void open(Player player) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) {
+            openBedrock(player);
+            return;
+        }
         InventoryHolder holder = new MenuHolder();
         Inventory inventory = Bukkit.createInventory(holder, SIZE, Component.text("ManHunt • Lobby"));
         ((MenuHolder) holder).inventory = inventory;
         render(player, inventory);
         player.openInventory(inventory);
+    }
+
+
+    private void openBedrock(Player player) {
+        Game game = plugin.getGameManager().getActiveGame().orElse(null);
+        List<String> buttons = new ArrayList<>();
+        List<String> actions = new ArrayList<>();
+        StringBuilder content = new StringBuilder();
+        if (game == null) {
+            content.append("Aktuell ist keine Runde aktiv.");
+            if (player.hasPermission("manhunt.admin")) {
+                buttons.add("Admin-Menü / Runde erstellen");
+                actions.add("admin");
+                if (plugin.getGameManager().getLastGame().isPresent()) {
+                    buttons.add("Letzte Runde wiederholen");
+                    actions.add("rematch");
+                }
+            }
+        } else {
+            long online = game.getPlayers().stream().filter(p -> {
+                Player target = Bukkit.getPlayer(p.getUniqueId());
+                return target != null && target.isOnline();
+            }).count();
+            content.append("Modus: ").append(game.getMode().getDisplayName())
+                    .append("\\nArena: ").append(game.getArena().displayName())
+                    .append("\\nStatus: ").append(game.getState())
+                    .append("\\nSpieler: ").append(online).append("/").append(game.getSettings().maxPlayers())
+                    .append("\\nTeam: ").append(teamSummary(game));
+            boolean canJoin = (game.getState() == GameState.WAITING || game.getState() == GameState.LOBBY
+                    || game.getState() == GameState.COUNTDOWN)
+                    && !game.hasPlayer(player.getUniqueId()) && game.getAvailableSlots() > 0;
+            boolean canLeave = (game.getState() == GameState.WAITING || game.getState() == GameState.LOBBY
+                    || game.getState() == GameState.COUNTDOWN) && game.hasPlayer(player.getUniqueId());
+            if (canJoin || canLeave) {
+                buttons.add(canJoin ? "Runde beitreten" : "Runde verlassen");
+                actions.add(canJoin ? "join" : "leave");
+            }
+            if (game.hasPlayer(player.getUniqueId()) && game.getState() != GameState.RUNNING) {
+                buttons.add(game.isReady(player.getUniqueId()) ? "Nicht mehr bereit" : "Bereit melden");
+                actions.add("ready");
+            }
+            buttons.add("Spielerübersicht");
+            actions.add("players");
+            if (player.hasPermission("manhunt.admin")) {
+                buttons.add("Admin-Menü");
+                actions.add("admin");
+            }
+        }
+        buttons.add("Aktualisieren");
+        actions.add("refresh");
+        plugin.getBedrockMenuService().show(player, "ManHunt • Lobby", content.toString(), buttons, selected -> {
+            if (selected < 0 || selected >= actions.size()) return;
+            switch (actions.get(selected)) {
+                case "join" -> Bukkit.dispatchCommand(player, "manhunt game join");
+                case "leave" -> Bukkit.dispatchCommand(player, "manhunt game leave");
+                case "ready" -> Bukkit.dispatchCommand(player, "manhunt game ready");
+                case "players" -> plugin.getPlayerOverviewMenu().open(player);
+                case "admin" -> plugin.getAdminMenu().open(player);
+                case "rematch" -> Bukkit.dispatchCommand(player, "manhunt game rematch");
+                case "refresh" -> { }
+            }
+            if (player.isOnline() && !actions.get(selected).equals("players")
+                    && !actions.get(selected).equals("admin")) openBedrock(player);
+        });
     }
 
     private void render(Player viewer, Inventory inventory) {
