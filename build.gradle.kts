@@ -8,10 +8,14 @@ repositories {
     maven(url = "https://repo.papermc.io/repository/maven-public/") {
         name = "papermc"
     }
+    maven(url = "https://repo.opencollab.dev/main/") {
+        name = "opencollab"
+    }
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    compileOnly("org.geysermc.floodgate:api:2.2.5-SNAPSHOT")
     implementation("com.zaxxer:HikariCP:4.0.3")
     implementation("org.xerial:sqlite-jdbc:3.50.3.0")
 
