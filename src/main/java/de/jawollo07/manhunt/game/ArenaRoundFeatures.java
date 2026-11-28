@@ -224,6 +224,15 @@ public final class ArenaRoundFeatures implements Listener {
     }
 
     private Player findNearestOpponent(Game game, Player hunter, int range) {
+        UUID assignedTarget = game.getMode().getTrackingTarget(hunter.getUniqueId()).orElse(null);
+        if (assignedTarget != null) {
+            Player target = Bukkit.getPlayer(assignedTarget);
+            if (target != null && target.isOnline() && target.getWorld().equals(hunter.getWorld())
+                    && game.getPlayer(assignedTarget).filter(p -> p.getStatus() == PlayerStatus.PLAYING).isPresent()
+                    && hunter.getLocation().distanceSquared(target.getLocation()) <= (double) range * range) {
+                return target;
+            }
+        }
         Team ownTeam = game.getTeamManager().getTeamOf(hunter.getUniqueId()).orElse(null);
         String ownRole = game.getRoleManager().getRoleId(hunter.getUniqueId()).orElse("");
         Player nearest = null;
