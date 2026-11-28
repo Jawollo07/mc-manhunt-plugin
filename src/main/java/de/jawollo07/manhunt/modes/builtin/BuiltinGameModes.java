@@ -272,6 +272,10 @@ public final class BuiltinGameModes {
         @Override public String getDisplayName() { return "Assassin Manhunt"; }
         @Override public List<String> getRequiredArenaSpawnPoints() { return List.of("team:assassins"); }
 
+        @Override public java.util.Optional<UUID> getTrackingTarget(UUID playerId) {
+            return java.util.Optional.ofNullable(targets.get(playerId));
+        }
+
         @Override public void onPrepare(Game game) {
             List<GamePlayer> players = new ArrayList<>(game.getPlayers());
             if (players.size() < 2) throw new IllegalStateException("Assassin benötigt mindestens zwei Spieler.");
