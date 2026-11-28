@@ -1696,7 +1696,7 @@ public final class ArenaManagementMenu implements Listener {
     private void openBedrockModeSetup(Player player, String arenaId) {
         try {
             Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
-            List<de.jawollo07.manhunt.modes.GameModeFactory> modes = plugin.getGameModeRegistry().getAll();
+            List<de.jawollo07.manhunt.modes.GameModeFactory> modes = new java.util.ArrayList<>(plugin.getGameModeRegistry().getAll());
             List<String> buttons = modes.stream().map(m -> (arena.supportsMode(m.getId()) ? "✓ " : "✗ ")
                     + m.getDisplayName() + " • Einstellungen").toList();
             plugin.getBedrockMenuService().show(player, "ManHunt • Spielmodi",
@@ -1864,7 +1864,7 @@ public final class ArenaManagementMenu implements Listener {
                             try {
                                 Arena current = plugin.getArenaService().find(arenaId).orElseThrow();
                                 plugin.getArenaService().save(current.withModeSetting("general", "random_loot_pool",
-                                        RandomLootPool.encode(RandomLootPool.defaults())));
+                                        RandomLootPool.encode(new java.util.HashSet<>(RandomLootPool.defaults()))));
                             } catch (SQLException exception) { player.sendMessage("§cStandard-Pool konnte nicht geladen werden."); }
                             openBedrockLootPool(player, arenaId, currentPage);
                         } else if (choice == visible.size() + 3) openBedrockDetails(player, arenaId);
