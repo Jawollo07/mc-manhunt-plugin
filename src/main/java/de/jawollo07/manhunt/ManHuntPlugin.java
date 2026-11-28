@@ -1,6 +1,7 @@
 package de.jawollo07.manhunt;
 
 import de.jawollo07.manhunt.arena.ArenaRepository;
+import de.jawollo07.manhunt.bedrock.BedrockMenuService;
 import de.jawollo07.manhunt.arena.ArenaManagementMenu;
 import de.jawollo07.manhunt.arena.ArenaService;
 import de.jawollo07.manhunt.game.AdminMenu;
@@ -26,6 +27,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class ManHuntPlugin extends JavaPlugin {
     private ConfigManager configManager;
+    private BedrockMenuService bedrockMenuService;
     private GameManager gameManager;
     private GameHudService gameHudService;
     private GameLifecycleService gameLifecycleService;
@@ -47,6 +49,10 @@ public final class ManHuntPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        bedrockMenuService = new BedrockMenuService(this);
+        if (getServer().getPluginManager().getPlugin("floodgate") != null) {
+            getLogger().info("Floodgate detected; native Bedrock forms are enabled.");
+        }
         configManager = new ConfigManager(this);
         gameManager = new GameManager();
         gameModeRegistry = new GameModeRegistry();
@@ -171,6 +177,7 @@ public final class ManHuntPlugin extends JavaPlugin {
     }
 
     public ConfigManager getConfigManager() { return configManager; }
+    public BedrockMenuService getBedrockMenuService() { return bedrockMenuService; }
     public GameManager getGameManager() { return gameManager; }
     public GameHudService getGameHudService() { return gameHudService; }
     public GameLifecycleService getGameLifecycleService() { return gameLifecycleService; }
