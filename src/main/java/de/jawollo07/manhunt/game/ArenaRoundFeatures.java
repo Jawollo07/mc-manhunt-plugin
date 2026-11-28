@@ -5,7 +5,6 @@ import de.jawollo07.manhunt.player.PlayerStatus;
 import de.jawollo07.manhunt.teams.Team;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -104,7 +103,7 @@ public final class ArenaRoundFeatures implements Listener {
             int finalSize = clamp(game.getArena().modeIntSetting("general", "shrinking_border_end_size", 30), 5, 10000);
             finalSize = (int) Math.min(finalSize, Math.max(16.0, currentSize));
             int duration = clamp(game.getArena().modeIntSetting("general", "shrinking_border_duration_seconds", 600), 1, 14400);
-            border.setSize(Math.max(5.0, finalSize), duration * 1000L);
+            border.setSize(Math.max(5.0, finalSize), duration);
             borderTransitionStarted = true;
             broadcast(game, "§cDie Arena beginnt zu schrumpfen! Endgröße: " + finalSize + " Blöcke.");
         } catch (IllegalStateException exception) {
