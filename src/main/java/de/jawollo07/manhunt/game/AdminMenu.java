@@ -349,6 +349,7 @@ public final class AdminMenu implements Listener {
                     + " §7auf Arena §e" + arena.displayName() + " §7wurde erstellt.");
             Bukkit.broadcastMessage("§7Spieler können mit §e/manhunt menu §7beitreten.");
             player.sendMessage("§aLobby erstellt. Warte auf Spieler.");
+            if (plugin.getBedrockMenuService().isBedrock(player)) plugin.getLobbyMenu().open(player);
         } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
             player.sendMessage("§cRunde konnte nicht erstellt werden: " + exception.getMessage());
         }
