@@ -315,7 +315,7 @@ public final class ArenaManagementMenu implements Listener {
             inventory.setItem(4, item(Material.CLOCK, "§6Rundenfunktionen • " + arena.displayName(),
                     "§7Alle Werte gelten nur für diese Arena.",
                     "§7Änderungen werden sofort gespeichert."));
-            putFeatureToggle(holder, inventory, 10, "shrinking_border_enabled", Material.BORDER, "§cSchrumpfende Arena",
+            putFeatureToggle(holder, inventory, 10, "shrinking_border_enabled", Material.BARRIER, "§cSchrumpfende Arena",
                     arena.modeBooleanSetting("general", "shrinking_border_enabled", false));
             putFeatureCycle(holder, inventory, 11, "shrinking_border_delay_seconds", Material.CLOCK, "§eStartverzögerung",
                     arena.modeSetting("general", "shrinking_border_delay_seconds", "300") + " Sekunden");
