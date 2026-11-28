@@ -13,6 +13,7 @@ Ein modulares Minecraft-Manhunt-Minispiel-Plugin für Paper. Es bietet vier Spie
 - Zuschauer können über die Spielerübersicht aktive Spieler verfolgen.
 - Admin-GUI zur Modus- und Arena-Auswahl, Spielerverwaltung und Steuerung der Runde.
 - Geführtes Arena-Setup mit Kartenvorlagen, Spawnpunkten, optionalen 3D-Arena-Grenzen (zwei Eckpunkte) und Abschlussprüfung.
+- Frei konfigurierbare Rundenfunktionen pro Arena: schrumpfende WorldBorder, zufällige Effekt-Events mit eigenem Event-Pool und Gegner-Tracking per Kompass.
 - Mehrere Spawnpunkte pro Team; die Zuordnung kann zufällig verteilt werden.
 - Modusbezogene Arena-Einstellungen, zum Beispiel Zeitlimit, Teamgrößen und Fähigkeiten.
 - Eigene Startinventare pro Team und Arena – inklusive Items, Rüstung und Schildhand, direkt über die Ingame-GUI.
@@ -142,4 +143,4 @@ Eine Lizenzdatei ist derzeit nicht Bestandteil des Repositorys. Bitte kläre die
 
 ### Bedrock compatibility
 
-With Geyser and Floodgate installed, Bedrock players receive native Cumulus forms for the lobby, admin controls, player overview, arena setup, mode settings, team spawnpoints, random-loot pool and team loadouts. Java players continue using the existing inventory menus. Floodgate is an optional dependency; the plugin remains usable without it. For Bedrock team loadouts, prepare the desired items in your player inventory and save that inventory for the selected team.
+With Geyser and Floodgate installed, Bedrock players receive native Cumulus forms for the lobby, admin controls, player overview, arena setup, mode settings, team spawnpoints, random-loot pool, team loadouts and per-arena round features (shrinking border, random events and tracking items). Java players continue using the existing inventory menus. Floodgate is an optional dependency; the plugin remains usable without it. For Bedrock team loadouts, prepare the desired items in your player inventory and save that inventory for the selected team.
