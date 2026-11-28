@@ -47,6 +47,10 @@ public final class ArenaManagementMenu implements Listener {
 
     public void open(Player player) {
         if (!allowed(player)) return;
+        if (plugin.getBedrockMenuService().isBedrock(player)) {
+            openBedrockArenaList(player);
+            return;
+        }
         String setupArenaId = setupArenaIds.get(player.getUniqueId());
         if (setupArenaId != null) {
             try {
@@ -65,6 +69,7 @@ public final class ArenaManagementMenu implements Listener {
     private void openArenaList(Player player) { openArenaList(player, 0); }
 
     private void openArenaList(Player player, int page) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockArenaList(player); return; }
         MenuHolder holder = new MenuHolder(Screen.ARENAS, null, null, page);
         Inventory inventory = inventory(holder, "ManHunt • Arenen (" + (page + 1) + ")");
         try {
@@ -114,6 +119,7 @@ public final class ArenaManagementMenu implements Listener {
     private void openTemplates(Player player) { openTemplates(player, 0); }
 
     private void openTemplates(Player player, int page) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockTemplates(player); return; }
         MenuHolder holder = new MenuHolder(Screen.TEMPLATES, null, null, page);
         Inventory inventory = inventory(holder, "ManHunt • Kartenvorlagen (" + (page + 1) + ")");
         try {
@@ -164,6 +170,7 @@ public final class ArenaManagementMenu implements Listener {
     private void openDetails(Player player, String arenaId) { openDetails(player, arenaId, 0); }
 
     private void openDetails(Player player, String arenaId, int page) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockDetails(player, arenaId); return; }
         try {
             Arena arena = plugin.getArenaService().find(arenaId).orElse(null);
             if (arena == null) {
@@ -296,6 +303,7 @@ public final class ArenaManagementMenu implements Listener {
     }
 
     private void openRandomLootPool(Player player, String arenaId, int page) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockLootPool(player, arenaId, page); return; }
         try {
             Arena arena = plugin.getArenaService().find(arenaId).orElseThrow(
                     () -> new IllegalStateException("Arena nicht gefunden."));
@@ -367,6 +375,7 @@ public final class ArenaManagementMenu implements Listener {
     }
 
     private void openTeamLoadouts(Player player, String arenaId) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockTeamLoadouts(player, arenaId); return; }
         try {
             Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
             MenuHolder holder = new MenuHolder(Screen.LOADOUT_TEAMS, arenaId, null);
@@ -496,6 +505,7 @@ public final class ArenaManagementMenu implements Listener {
     }
 
     private void openTemplateDetails(Player player, String templateId) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockTemplateDetails(player, templateId); return; }
         try {
             var template = plugin.getMapManager().inspectTemplate(templateId);
             List<Arena> linkedArenas = plugin.getArenaService().findAll().stream()
@@ -665,6 +675,7 @@ public final class ArenaManagementMenu implements Listener {
 
     /** Guided, resumable arena setup. Progress is derived from the persisted arena configuration. */
     private void openSetup(Player player, String arenaId) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockSetup(player, arenaId); return; }
         try {
             Arena arena = plugin.getArenaService().find(arenaId).orElseThrow(
                     () -> new IllegalStateException("Arena nicht gefunden."));
@@ -727,6 +738,7 @@ public final class ArenaManagementMenu implements Listener {
 
     /** Shows only the team spawn points required by this arena's enabled modes. */
     private void openTeamSetup(Player player, String arenaId) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockTeamSetup(player, arenaId); return; }
         try {
             Arena arena = plugin.getArenaService().find(arenaId).orElseThrow(
                     () -> new IllegalStateException("Arena nicht gefunden."));
@@ -795,6 +807,7 @@ public final class ArenaManagementMenu implements Listener {
 
     /** Lets administrators choose which registered modes may use this arena. */
     private void openModeSetup(Player player, String arenaId) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockModeSetup(player, arenaId); return; }
         try {
             Arena arena = plugin.getArenaService().find(arenaId).orElseThrow(
                     () -> new IllegalStateException("Arena nicht gefunden."));
@@ -913,6 +926,7 @@ public final class ArenaManagementMenu implements Listener {
     }
 
     private void openModeSettings(Player player, String arenaId, String modeId) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockModeSettings(player, arenaId, modeId); return; }
         try {
             Arena arena = plugin.getArenaService().find(arenaId).orElseThrow(
                     () -> new IllegalStateException("Arena nicht gefunden."));
@@ -1524,6 +1538,339 @@ public final class ArenaManagementMenu implements Listener {
             return;
         }
         event.setCancelled(true);
+    }
+
+
+    // Bedrock uses native Floodgate forms instead of Java inventory windows.
+    private void openBedrockArenaList(Player player) {
+        try {
+            List<Arena> arenas = plugin.getArenaService().findAll();
+            List<String> buttons = new java.util.ArrayList<>();
+            List<String> ids = new java.util.ArrayList<>();
+            buttons.add("Kartenvorlagen durchsuchen"); ids.add("@templates");
+            for (Arena arena : arenas) {
+                buttons.add(arena.displayName() + " [" + arena.id() + "]");
+                ids.add(arena.id());
+            }
+            buttons.add("Schließen"); ids.add("@close");
+            plugin.getBedrockMenuService().show(player, "ManHunt • Arenen",
+                    "Wähle eine Arena oder lege eine neue aus einer Kartenvorlage an.", buttons, selected -> {
+                        if (selected < 0 || selected >= ids.size()) return;
+                        String id = ids.get(selected);
+                        if (id.equals("@templates")) openBedrockTemplates(player);
+                        else if (!id.equals("@close")) openBedrockDetails(player, id);
+                    });
+        } catch (SQLException exception) {
+            player.sendMessage("§cArenen konnten nicht geladen werden: " + exception.getMessage());
+        }
+    }
+
+    private void openBedrockTemplates(Player player) {
+        try {
+            List<de.jawollo07.manhunt.map.MapTemplate> templates = plugin.getMapManager().listTemplates();
+            List<String> buttons = templates.stream().map(t -> t.id() + (t.valid() ? "" : " (ungültig)")).toList();
+            plugin.getBedrockMenuService().show(player, "ManHunt • Kartenvorlagen",
+                    "Wähle eine Welt. Die Originalvorlage bleibt unverändert.", buttons, selected -> {
+                        if (selected >= 0 && selected < templates.size() && templates.get(selected).valid()) {
+                            openBedrockTemplateDetails(player, templates.get(selected).id());
+                        }
+                    });
+        } catch (IOException | IllegalArgumentException exception) {
+            player.sendMessage("§cKartenvorlagen konnten nicht gelesen werden: " + exception.getMessage());
+        }
+    }
+
+    private void openBedrockTemplateDetails(Player player, String templateId) {
+        try {
+            var template = plugin.getMapManager().inspectTemplate(templateId);
+            List<Arena> linked = plugin.getArenaService().findAll().stream()
+                    .filter(a -> a.worldName().equalsIgnoreCase(templateId)).toList();
+            List<String> buttons = new java.util.ArrayList<>();
+            buttons.add(template.loaded() ? "Vorlagenwelt betreten" : "Vorlage laden und betreten");
+            buttons.add(linked.isEmpty() ? "Arena aus Vorlage erstellen" : "Vorhandene Arena öffnen");
+            buttons.add("Zurück zu den Vorlagen");
+            plugin.getBedrockMenuService().show(player, "ManHunt • " + templateId,
+                    "Status: " + template.status() + "\\nVerknüpfte Arenen: " + linked.size()
+                            + "\\nDie Vorlage wird beim Spielen nicht verändert.", buttons, selected -> {
+                        if (selected == 0) {
+                            enterTemplateForEditing(player, templateId);
+                            openBedrockSetupAfterTeleport(player, templateId);
+                        } else if (selected == 1) {
+                            createFromTemplate(player, templateId);
+                        } else if (selected == 2) openBedrockTemplates(player);
+                    });
+        } catch (SQLException | IllegalArgumentException exception) {
+            player.sendMessage("§cVorlage konnte nicht geöffnet werden: " + exception.getMessage());
+        }
+    }
+
+    private void openBedrockSetupAfterTeleport(Player player, String templateId) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            try {
+                Arena arena = plugin.getArenaService().find(templateId).orElseGet(() -> null);
+                if (arena != null && player.isOnline()) openBedrockSetup(player, arena.id());
+                else if (player.isOnline()) openBedrockTemplates(player);
+            } catch (SQLException ignored) { }
+        }, 2L);
+    }
+
+    private void openBedrockDetails(Player player, String arenaId) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            List<String> buttons = List.of(
+                    "Arena-Setup öffnen",
+                    "Vorlagenwelt betreten",
+                    "Standard-Spawn an aktueller Position setzen",
+                    "Arena-Grenze: Pos 1 setzen",
+                    "Arena-Grenze: Pos 2 setzen",
+                    "Spielmodi konfigurieren",
+                    "Team-Spawnpunkte konfigurieren",
+                    "Team-Startinventare",
+                    "Random-Loot-Pool bearbeiten",
+                    "Random Loot: " + (arena.modeBooleanSetting("general", "random_loot_enabled", false) ? "AN" : "AUS"),
+                    "Loot-Chance: " + arena.modeSetting("general", "random_loot_chance", "20") + "%",
+                    "Mindestabstand: " + arena.modeSetting("general", "random_loot_min_distance", "20") + " Blöcke",
+                    "Disconnect-Kulanz: " + arena.modeSetting("general", "disconnect_grace_seconds", "60") + "s",
+                    "Zur Arena-Übersicht"
+            );
+            plugin.getBedrockMenuService().show(player, "ManHunt • " + arena.displayName(),
+                    "Vorlage: " + arena.worldName() + "\\nSpawnpunkte: " + arena.spawnPoints().size()
+                            + "\\nKonfiguriere die Arena über Bedrock-Formulare.", buttons, selected -> {
+                        switch (selected) {
+                            case 0 -> openBedrockSetup(player, arenaId);
+                            case 1 -> { enterTemplateForEditing(player, arena.worldName()); openBedrockSetupAfterTeleport(player, arena.worldName()); }
+                            case 2 -> setSpawn(player, arenaId, "default");
+                            case 3 -> setBoundsCorner(player, arenaId, 1);
+                            case 4 -> setBoundsCorner(player, arenaId, 2);
+                            case 5 -> openBedrockModeSetup(player, arenaId);
+                            case 6 -> openBedrockTeamSetup(player, arenaId);
+                            case 7 -> openBedrockTeamLoadouts(player, arenaId);
+                            case 8 -> openBedrockLootPool(player, arenaId, 0);
+                            case 9 -> toggleRandomLoot(player, arenaId);
+                            case 10 -> cycleRandomLootChance(player, arenaId);
+                            case 11 -> cycleRandomLootDistance(player, arenaId);
+                            case 12 -> cycleDisconnectGrace(player, arenaId);
+                            case 13 -> openBedrockArenaList(player);
+                        }
+                    });
+        } catch (SQLException | IllegalArgumentException exception) {
+            player.sendMessage("§cArena konnte nicht geladen werden: " + exception.getMessage());
+        }
+    }
+
+    private void openBedrockSetup(Player player, String arenaId) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            boolean inside = plugin.getMapManager().isTemplateWorld(player.getWorld(), arena.worldName());
+            List<String> buttons = new java.util.ArrayList<>();
+            buttons.add(inside ? "Standard-Spawn jetzt speichern" : "Vorlagenwelt betreten");
+            buttons.add("Spielmodi freigeben");
+            buttons.add("Team-Spawnpunkte einrichten");
+            buttons.add("Team-Startinventare");
+            buttons.add("Abschlussprüfung / Arena-Details");
+            buttons.add("Zurück");
+            String content = "Schritt 1: " + arena.worldName()
+                    + "\\nSchritt 2: Vorlagenwelt " + (inside ? "betreten" : "noch nicht betreten")
+                    + "\\nSchritt 3: Standard-Spawn " + (arena.spawnPoint("default").isPresent() ? "gesetzt" : "fehlt")
+                    + "\\nFortschritte werden sofort gespeichert.";
+            plugin.getBedrockMenuService().show(player, "ManHunt • Arena-Setup", content, buttons, selected -> {
+                switch (selected) {
+                    case 0 -> {
+                        if (inside) setSpawn(player, arenaId, "default");
+                        else { enterTemplateForEditing(player, arena.worldName()); openBedrockSetupAfterTeleport(player, arena.worldName()); }
+                    }
+                    case 1 -> openBedrockModeSetup(player, arenaId);
+                    case 2 -> openBedrockTeamSetup(player, arenaId);
+                    case 3 -> openBedrockTeamLoadouts(player, arenaId);
+                    case 4 -> openBedrockDetails(player, arenaId);
+                    case 5 -> openBedrockDetails(player, arenaId);
+                }
+            });
+        } catch (SQLException | IllegalArgumentException exception) {
+            player.sendMessage("§cArena-Setup konnte nicht geladen werden: " + exception.getMessage());
+        }
+    }
+
+    private void openBedrockModeSetup(Player player, String arenaId) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            List<de.jawollo07.manhunt.modes.GameModeFactory> modes = plugin.getGameModeRegistry().getAll();
+            List<String> buttons = modes.stream().map(m -> (arena.supportsMode(m.getId()) ? "✓ " : "✗ ")
+                    + m.getDisplayName() + " • Einstellungen").toList();
+            plugin.getBedrockMenuService().show(player, "ManHunt • Spielmodi",
+                    "Tippe einen Modus an, um ihn freizugeben oder seine Einstellungen zu öffnen.", buttons,
+                    selected -> {
+                        if (selected < 0 || selected >= modes.size()) return;
+                        String modeId = modes.get(selected).getId();
+                        openBedrockModeActions(player, arenaId, modeId);
+                    });
+        } catch (SQLException exception) {
+            player.sendMessage("§cSpielmodi konnten nicht geladen werden.");
+        }
+    }
+
+    private void openBedrockModeActions(Player player, String arenaId, String modeId) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            List<String> buttons = List.of(
+                    (arena.supportsMode(modeId) ? "Modus deaktivieren" : "Modus aktivieren"),
+                    "Modus-Einstellungen bearbeiten", "Zurück");
+            plugin.getBedrockMenuService().show(player, "ManHunt • " + modeId,
+                    "Freigegeben: " + (arena.supportsMode(modeId) ? "Ja" : "Nein"), buttons, selected -> {
+                        if (selected == 0) toggleArenaMode(player, arenaId, modeId);
+                        else if (selected == 1) openBedrockModeSettings(player, arenaId, modeId);
+                        else openBedrockModeSetup(player, arenaId);
+                    });
+        } catch (SQLException exception) {
+            player.sendMessage("§cArena konnte nicht geladen werden.");
+        }
+    }
+
+    private void openBedrockModeSettings(Player player, String arenaId, String modeId) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            List<String> keys = switch (modeId.toLowerCase(Locale.ROOT)) {
+                case "assassin" -> List.of("target_distribution", "time_limit_seconds");
+                case "hitman" -> List.of("hitman_count", "extraction_enabled", "extraction_radius", "time_limit_seconds");
+                case "juggernaut" -> List.of("boss_health", "ability_slam", "ability_charge", "ability_roar", "ability_regeneration", "time_limit_seconds");
+                case "infection" -> List.of("initial_infected", "time_limit_seconds");
+                default -> List.of("time_limit_seconds");
+            };
+            List<String> buttons = keys.stream().map(key -> key + ": "
+                    + arena.modeSetting(modeId, key, key.equals("time_limit_seconds") ? "0" : "Standard")).toList();
+            plugin.getBedrockMenuService().show(player, "ManHunt • " + modeId + " • Regeln",
+                    "Tippe eine Einstellung an, um zum nächsten verfügbaren Wert zu wechseln.", buttons,
+                    selected -> {
+                        if (selected >= 0 && selected < keys.size()) {
+                            cycleModeSetting(player, arenaId, modeId, keys.get(selected));
+                            openBedrockModeSettings(player, arenaId, modeId);
+                        }
+                    });
+        } catch (SQLException exception) {
+            player.sendMessage("§cEinstellungen konnten nicht geladen werden.");
+        }
+    }
+
+    private void openBedrockTeamSetup(Player player, String arenaId) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            java.util.Set<String> required = new java.util.LinkedHashSet<>();
+            for (var factory : plugin.getGameModeRegistry().getAll()) {
+                if (arena.supportsMode(factory.getId())) {
+                    required.addAll(factory.createSession().getRequiredArenaSpawnPoints().stream()
+                            .filter(key -> key.startsWith("team:")).toList());
+                }
+            }
+            List<String> keys = new java.util.ArrayList<>(required);
+            List<String> buttons = keys.stream().map(key -> key.substring(5) + " • "
+                    + spawnCount(arena, key) + " Spawn(s) • hinzufügen").collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+            if (arena.supportsMode("hitman")) buttons.add("Evakuierungspunkt • " + spawnCount(arena, "extraction") + " • setzen");
+            buttons.add("Zurück");
+            plugin.getBedrockMenuService().show(player, "ManHunt • Team-Spawns",
+                    "Du musst dich in der Vorlagenwelt befinden. Jeder Klick setzt einen weiteren Spawnpunkt an deiner Position.",
+                    buttons, selected -> {
+                        if (selected >= 0 && selected < keys.size()) setSpawn(player, arenaId, keys.get(selected));
+                        else if (arena.supportsMode("hitman") && selected == keys.size()) setSpawn(player, arenaId, "extraction");
+                        else openBedrockSetup(player, arenaId);
+                    });
+        } catch (SQLException exception) {
+            player.sendMessage("§cTeam-Spawns konnten nicht geladen werden.");
+        }
+    }
+
+    private void openBedrockTeamLoadouts(Player player, String arenaId) {
+        String[] keys = {"assassins", "hitmen", "survivors", "juggernaut", "hunters", "infected"};
+        List<String> buttons = java.util.Arrays.stream(keys).map(k -> k + " • Startinventar bearbeiten").toList();
+        plugin.getBedrockMenuService().show(player, "ManHunt • Team-Startinventare",
+                "Wähle ein Team. Du kannst dein aktuelles Inventar direkt als Startinventar speichern oder die Konfiguration zurücksetzen.",
+                buttons, selected -> {
+                    if (selected >= 0 && selected < keys.length) openBedrockLoadoutTeam(player, arenaId, keys[selected]);
+                });
+    }
+
+    private void openBedrockLoadoutTeam(Player player, String arenaId, String teamKey) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            boolean configured = !arena.modeSetting("loadouts", teamKey, "").isBlank();
+            List<String> buttons = List.of("Mein aktuelles Inventar als Startinventar speichern",
+                    "Startinventar zurücksetzen", "Zur Team-Auswahl");
+            plugin.getBedrockMenuService().show(player, "Startinventar • " + teamKey,
+                    "Aktueller Status: " + (configured ? "individuell eingerichtet" : "Standard")
+                            + "\\nLege Items und Rüstung zuerst in dein eigenes Inventar.", buttons, selected -> {
+                        if (selected == 0) {
+                            try {
+                                org.bukkit.inventory.PlayerInventory inv = player.getInventory();
+                                String encoded = new StartInventoryData(inv.getStorageContents(), inv.getArmorContents(),
+                                        inv.getExtraContents()).encode();
+                                Arena current = plugin.getArenaService().find(arenaId).orElseThrow();
+                                plugin.getArenaService().save(current.withModeSetting("loadouts", teamKey, encoded));
+                                player.sendMessage("§aStartinventar für " + teamKey + " gespeichert.");
+                            } catch (SQLException | IOException exception) {
+                                player.sendMessage("§cStartinventar konnte nicht gespeichert werden: " + exception.getMessage());
+                            }
+                            openBedrockTeamLoadouts(player, arenaId);
+                        } else if (selected == 1) {
+                            try {
+                                Arena current = plugin.getArenaService().find(arenaId).orElseThrow();
+                                plugin.getArenaService().save(current.withModeSetting("loadouts", teamKey, ""));
+                                player.sendMessage("§aStartinventar zurückgesetzt.");
+                            } catch (SQLException exception) {
+                                player.sendMessage("§cStartinventar konnte nicht zurückgesetzt werden.");
+                            }
+                            openBedrockTeamLoadouts(player, arenaId);
+                        } else openBedrockTeamLoadouts(player, arenaId);
+                    });
+        } catch (SQLException exception) {
+            player.sendMessage("§cStartinventar konnte nicht geladen werden.");
+        }
+    }
+
+    private void openBedrockLootPool(Player player, String arenaId, int page) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            List<Material> materials = RandomLootPool.availableItems();
+            int pageSize = 20;
+            int pages = Math.max(1, (materials.size() + pageSize - 1) / pageSize);
+            int currentPage = Math.max(0, Math.min(page, pages - 1));
+            var selected = RandomLootPool.parse(arena.modeSetting("general", "random_loot_pool", ""));
+            int start = currentPage * pageSize;
+            List<Material> visible = materials.subList(start, Math.min(start + pageSize, materials.size()));
+            List<String> buttons = visible.stream().map(m -> (selected.contains(m) ? "✓ " : "✗ ")
+                    + m.name().toLowerCase(Locale.ROOT).replace('_', ' ')).collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+            buttons.add("Vorherige Seite");
+            buttons.add("Nächste Seite");
+            buttons.add("Standard-Pool wiederherstellen");
+            buttons.add("Zurück zu den Arena-Details");
+            plugin.getBedrockMenuService().show(player, "ManHunt • Random Loot",
+                    "Ausgewählt: " + selected.size() + " Items. Tippe ein Item an, um es umzuschalten. Seite "
+                            + (currentPage + 1) + "/" + pages, buttons, choice -> {
+                        if (choice >= 0 && choice < visible.size()) {
+                            var updated = new java.util.HashSet<>(RandomLootPool.parse(
+                                    arena.modeSetting("general", "random_loot_pool", "")));
+                            Material material = visible.get(choice);
+                            if (!updated.add(material)) updated.remove(material);
+                            try {
+                                Arena current = plugin.getArenaService().find(arenaId).orElseThrow();
+                                plugin.getArenaService().save(current.withModeSetting("general", "random_loot_pool",
+                                        RandomLootPool.encode(updated)));
+                            } catch (SQLException exception) {
+                                player.sendMessage("§cLoot-Pool konnte nicht gespeichert werden.");
+                            }
+                            openBedrockLootPool(player, arenaId, currentPage);
+                        } else if (choice == visible.size()) openBedrockLootPool(player, arenaId, currentPage - 1);
+                        else if (choice == visible.size() + 1) openBedrockLootPool(player, arenaId, currentPage + 1);
+                        else if (choice == visible.size() + 2) {
+                            try {
+                                Arena current = plugin.getArenaService().find(arenaId).orElseThrow();
+                                plugin.getArenaService().save(current.withModeSetting("general", "random_loot_pool",
+                                        RandomLootPool.encode(RandomLootPool.defaults())));
+                            } catch (SQLException exception) { player.sendMessage("§cStandard-Pool konnte nicht geladen werden."); }
+                            openBedrockLootPool(player, arenaId, currentPage);
+                        } else if (choice == visible.size() + 3) openBedrockDetails(player, arenaId);
+                    });
+        } catch (SQLException exception) {
+            player.sendMessage("§cLoot-Pool konnte nicht geladen werden.");
+        }
     }
 
     private boolean allowed(Player player) {
