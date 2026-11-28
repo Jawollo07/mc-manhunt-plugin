@@ -33,4 +33,9 @@ public interface GameMode {
 
     /** Called by the core's scheduled game ticker while the game is running. */
     default void onTick(Game game, long elapsedSeconds) {}
+
+    /** Optional mode-specific target for tracking items, such as an Assassin's assigned target. */
+    default java.util.Optional<java.util.UUID> getTrackingTarget(java.util.UUID playerId) {
+        return java.util.Optional.empty();
+    }
 }
