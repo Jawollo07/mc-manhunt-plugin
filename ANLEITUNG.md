@@ -498,3 +498,10 @@ gradle clean test build
 Die Tests laufen mit JUnit Platform. Der GitHub-Actions-Workflow führt Tests und Build auf Pushes nach `main` und `feature/**` aus.
 
 Fehlerberichte und Verbesserungsvorschläge: https://github.com/Jawollo07/mc-manhunt-plugin/issues
+
+
+## Bedrock-Clients (Geyser + Floodgate)
+
+Wenn Geyser und Floodgate installiert sind, erkennt ManHunt Bedrock-Spieler über die offizielle Floodgate-API und öffnet native Bedrock-Formulare statt Java-Inventarfenstern. Das betrifft Lobby, Admin-Menü, Spielerübersicht sowie Arena-/Vorlagenverwaltung, Arena-Setup, Modusregeln, Team-Spawnpunkte und den Random-Loot-Pool. Java-Spieler behalten die bisherigen Inventar-Menüs. Floodgate ist eine optionale Abhängigkeit; ohne Floodgate bleibt das Plugin für Java-Clients nutzbar.
+
+**Team-Startinventare auf Bedrock:** Lege die gewünschten Items und Rüstung in dein eigenes Spielerinventar und wähle beim gewünschten Team „Mein aktuelles Inventar als Startinventar speichern“. Zurücksetzen ist ebenfalls über das Bedrock-Formular möglich.
