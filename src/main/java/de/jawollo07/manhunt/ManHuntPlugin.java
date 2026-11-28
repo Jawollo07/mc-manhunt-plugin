@@ -8,6 +8,7 @@ import de.jawollo07.manhunt.game.AdminMenu;
 import de.jawollo07.manhunt.game.GameLifecycleService;
 import de.jawollo07.manhunt.game.GameManager;
 import de.jawollo07.manhunt.game.GameHudService;
+import de.jawollo07.manhunt.game.ArenaRoundFeatures;
 import de.jawollo07.manhunt.game.LobbyMenu;
 import de.jawollo07.manhunt.game.PlayerOverviewMenu;
 import de.jawollo07.manhunt.map.MapManager;
@@ -117,6 +118,9 @@ public final class ManHuntPlugin extends JavaPlugin {
         );
 
         getServer().getPluginManager().registerEvents(new RandomLootListener(this, gameManager), this);
+        ArenaRoundFeatures roundFeatures = new ArenaRoundFeatures(this, gameManager);
+        getServer().getPluginManager().registerEvents(roundFeatures, this);
+        roundFeatures.start();
         getServer().getPluginManager().registerEvents(new de.jawollo07.manhunt.game.ArenaBoundsListener(gameManager), this);
 
         arenaManagementMenu = new ArenaManagementMenu(this);
