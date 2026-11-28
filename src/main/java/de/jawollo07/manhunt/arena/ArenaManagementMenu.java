@@ -255,6 +255,10 @@ public final class ArenaManagementMenu implements Listener {
                     "§7Nach Ablauf werden getrennte Spieler",
                     "§7automatisch als ausgeschieden gewertet.",
                     "§eKlicken: Nächsten Wert einstellen"));
+            inventory.setItem(19, item(Material.CLOCK, "§6Rundenfunktionen konfigurieren",
+                    "§7Schrumpfende Arena, zufällige Events",
+                    "§7und Tracking-Items pro Arena einstellen.",
+                    "§eKlicken zum Bearbeiten"));
             inventory.setItem(18, item(Material.HOPPER, "§6Random-Loot-Pool bearbeiten",
                     "§7Lege fest, welche Items in den",
                     "§7Loot-Truhen dieser Arena erscheinen dürfen.",
@@ -299,6 +303,209 @@ public final class ArenaManagementMenu implements Listener {
         } catch (SQLException | IllegalArgumentException exception) {
             player.sendMessage("§cArena-Details konnten nicht geladen werden: " + exception.getMessage());
             openArenaList(player);
+        }
+    }
+
+    private void openRoundFeatures(Player player, String arenaId) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockRoundFeatures(player, arenaId); return; }
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            MenuHolder holder = new MenuHolder(Screen.ROUND_FEATURES, arenaId, null);
+            Inventory inventory = inventory(holder, "ManHunt • Rundenfunktionen");
+            inventory.setItem(4, item(Material.CLOCK, "§6Rundenfunktionen • " + arena.displayName(),
+                    "§7Alle Werte gelten nur für diese Arena.",
+                    "§7Änderungen werden sofort gespeichert."));
+            putFeatureToggle(holder, inventory, 10, "shrinking_border_enabled", Material.BORDER, "§cSchrumpfende Arena",
+                    arena.modeBooleanSetting("general", "shrinking_border_enabled", false));
+            putFeatureCycle(holder, inventory, 11, "shrinking_border_delay_seconds", Material.CLOCK, "§eStartverzögerung",
+                    arena.modeSetting("general", "shrinking_border_delay_seconds", "300") + " Sekunden");
+            putFeatureCycle(holder, inventory, 12, "shrinking_border_duration_seconds", Material.REPEATER, "§eSchrumpfdauer",
+                    arena.modeSetting("general", "shrinking_border_duration_seconds", "600") + " Sekunden");
+            putFeatureCycle(holder, inventory, 13, "shrinking_border_start_size", Material.MAP, "§eStartgröße",
+                    featureSizeLabel(arena.modeSetting("general", "shrinking_border_start_size", "0")));
+            putFeatureCycle(holder, inventory, 14, "shrinking_border_end_size", Material.RED_CONCRETE, "§eEndgröße",
+                    arena.modeSetting("general", "shrinking_border_end_size", "30") + " Blöcke");
+            putFeatureToggle(holder, inventory, 19, "random_events_enabled", Material.FIREWORK_ROCKET, "§dZufällige Events",
+                    arena.modeBooleanSetting("general", "random_events_enabled", false));
+            putFeatureCycle(holder, inventory, 20, "random_events_interval_seconds", Material.CLOCK, "§eEvent-Intervall",
+                    arena.modeSetting("general", "random_events_interval_seconds", "180") + " Sekunden");
+            putFeatureCycle(holder, inventory, 21, "random_events_duration_seconds", Material.POTION, "§eEvent-Wirkungsdauer",
+                    arena.modeSetting("general", "random_events_duration_seconds", "30") + " Sekunden");
+            putFeatureToggle(holder, inventory, 28, "tracking_enabled", Material.COMPASS, "§6Tracking-Items",
+                    arena.modeBooleanSetting("general", "tracking_enabled", false));
+            putFeatureCycle(holder, inventory, 29, "tracking_cooldown_seconds", Material.CLOCK, "§eTracker-Abklingzeit",
+                    arena.modeSetting("general", "tracking_cooldown_seconds", "30") + " Sekunden");
+            putFeatureCycle(holder, inventory, 30, "tracking_range", Material.SPYGLASS, "§eTracker-Reichweite",
+                    arena.modeSetting("general", "tracking_range", "128") + " Blöcke");
+            String pool = arena.modeSetting("general", "random_events_pool",
+                    "speed,jump,haste,night_vision,slow_falling,glowing");
+            String[] events = {"speed", "jump", "haste", "night_vision", "slow_falling", "glowing", "slowness", "darkness"};
+            Material[] icons = {Material.SUGAR, Material.RABBIT_FOOT, Material.GOLDEN_PICKAXE, Material.GOLDEN_CARROT,
+                    Material.FEATHER, Material.GLOWSTONE_DUST, Material.COBWEB, Material.BLACK_DYE};
+            for (int i = 0; i < events.length; i++) {
+                int slot = 32 + i;
+                boolean enabled = java.util.Arrays.asList(pool.split(",")).contains(events[i]);
+                holder.entries.put(slot, "event:" + events[i]);
+                inventory.setItem(slot, item(enabled ? Material.LIME_DYE : Material.GRAY_DYE,
+                        (enabled ? "§a✓ " : "§c✗ ") + roundEventLabel(events[i]),
+                        "§7Klicken zum " + (enabled ? "Deaktivieren" : "Aktivieren")));
+            }
+            inventory.setItem(45, item(Material.ARROW, "§eZurück zu den Arena-Details"));
+            inventory.setItem(53, item(Material.BARRIER, "§cSchließen"));
+            player.openInventory(inventory);
+        } catch (SQLException exception) {
+            player.sendMessage("§cRundenfunktionen konnten nicht geladen werden: " + exception.getMessage());
+        }
+    }
+
+    private void putFeatureToggle(MenuHolder holder, Inventory inventory, int slot, String key,
+                                  Material material, String label, boolean enabled) {
+        holder.entries.put(slot, "toggle:" + key);
+        inventory.setItem(slot, item(material, label + (enabled ? " §aAN" : " §cAUS"),
+                "§7Klicken zum Umschalten"));
+    }
+
+    private void putFeatureCycle(MenuHolder holder, Inventory inventory, int slot, String key,
+                                 Material material, String label, String value) {
+        holder.entries.put(slot, "cycle:" + key);
+        inventory.setItem(slot, item(material, label, "§7Aktuell: §f" + value,
+                "§eKlicken: Nächsten Wert einstellen"));
+    }
+
+    private String featureSizeLabel(String value) {
+        return "0".equals(value) ? "Automatisch (Arena-Grenze)" : value + " Blöcke";
+    }
+
+    private String roundEventLabel(String key) {
+        return switch (key) {
+            case "speed" -> "Schnelligkeit";
+            case "jump" -> "Sprungkraft";
+            case "haste" -> "Eile";
+            case "night_vision" -> "Nachtsicht";
+            case "slow_falling" -> "Schwerelosigkeit";
+            case "glowing" -> "Leuchten";
+            case "slowness" -> "Langsamkeit";
+            case "darkness" -> "Dunkelheit";
+            default -> key;
+        };
+    }
+
+    private void toggleRoundFeature(Player player, String arenaId, String key) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            boolean current = arena.modeBooleanSetting("general", key, false);
+            plugin.getArenaService().save(arena.withModeSetting("general", key, Boolean.toString(!current)));
+            player.sendMessage("§aEinstellung gespeichert: " + key + " = " + (!current ? "AN" : "AUS"));
+            openRoundFeatures(player, arenaId);
+        } catch (SQLException exception) {
+            player.sendMessage("§cEinstellung konnte nicht gespeichert werden.");
+        }
+    }
+
+    private void cycleRoundFeatureSetting(Player player, String arenaId, String key) {
+        Map<String, int[]> choices = Map.of(
+                "shrinking_border_delay_seconds", new int[]{0, 60, 120, 180, 300, 600, 900, 1200},
+                "shrinking_border_duration_seconds", new int[]{60, 120, 180, 300, 600, 900, 1200, 1800},
+                "shrinking_border_start_size", new int[]{0, 100, 150, 200, 300, 500, 750, 1000},
+                "shrinking_border_end_size", new int[]{10, 20, 30, 40, 50, 75, 100, 150, 200},
+                "random_events_interval_seconds", new int[]{30, 60, 90, 120, 180, 240, 300, 600},
+                "random_events_duration_seconds", new int[]{10, 15, 20, 30, 45, 60, 90, 120},
+                "tracking_cooldown_seconds", new int[]{0, 5, 10, 15, 20, 30, 45, 60, 90},
+                "tracking_range", new int[]{16, 32, 64, 96, 128, 192, 256, 512, 1024}
+        );
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            int[] values = choices.get(key);
+            if (values == null) return;
+            int current = arena.modeIntSetting("general", key, values[0]);
+            int next = values[0];
+            for (int i = 0; i < values.length; i++) {
+                if (values[i] == current) { next = values[(i + 1) % values.length]; break; }
+                if (i == values.length - 1) next = values[0];
+            }
+            plugin.getArenaService().save(arena.withModeSetting("general", key, Integer.toString(next)));
+            player.sendMessage("§a" + key + " auf " + next + " gesetzt.");
+            openRoundFeatures(player, arenaId);
+        } catch (SQLException exception) {
+            player.sendMessage("§cEinstellung konnte nicht gespeichert werden.");
+        }
+    }
+
+    private void toggleRandomEvent(Player player, String arenaId, String eventKey) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            java.util.Set<String> pool = new java.util.LinkedHashSet<>(java.util.Arrays.asList(
+                    arena.modeSetting("general", "random_events_pool",
+                            "speed,jump,haste,night_vision,slow_falling,glowing").split(",")));
+            if (!pool.remove(eventKey)) pool.add(eventKey);
+            String encoded = pool.stream().filter(s -> !s.isBlank()).collect(java.util.stream.Collectors.joining(","));
+            plugin.getArenaService().save(arena.withModeSetting("general", "random_events_pool", encoded));
+            openRoundFeatures(player, arenaId);
+        } catch (SQLException exception) {
+            player.sendMessage("§cEvent-Auswahl konnte nicht gespeichert werden.");
+        }
+    }
+
+    private void openBedrockRoundFeatures(Player player, String arenaId) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            List<String> buttons = List.of(
+                    "Schrumpfende Arena: " + (arena.modeBooleanSetting("general", "shrinking_border_enabled", false) ? "AN" : "AUS"),
+                    "Startverzögerung: " + arena.modeSetting("general", "shrinking_border_delay_seconds", "300") + "s",
+                    "Schrumpfdauer: " + arena.modeSetting("general", "shrinking_border_duration_seconds", "600") + "s",
+                    "Startgröße: " + featureSizeLabel(arena.modeSetting("general", "shrinking_border_start_size", "0")),
+                    "Endgröße: " + arena.modeSetting("general", "shrinking_border_end_size", "30") + " Blöcke",
+                    "Zufällige Events: " + (arena.modeBooleanSetting("general", "random_events_enabled", false) ? "AN" : "AUS"),
+                    "Event-Intervall: " + arena.modeSetting("general", "random_events_interval_seconds", "180") + "s",
+                    "Event-Dauer: " + arena.modeSetting("general", "random_events_duration_seconds", "30") + "s",
+                    "Event-Pool bearbeiten",
+                    "Tracking-Items: " + (arena.modeBooleanSetting("general", "tracking_enabled", false) ? "AN" : "AUS"),
+                    "Tracker-Abklingzeit: " + arena.modeSetting("general", "tracking_cooldown_seconds", "30") + "s",
+                    "Tracker-Reichweite: " + arena.modeSetting("general", "tracking_range", "128") + " Blöcke",
+                    "Zurück zu den Arena-Details"
+            );
+            plugin.getBedrockMenuService().show(player, "ManHunt • Rundenfunktionen",
+                    "Alle Einstellungen gelten nur für diese Arena. Tippe eine Option an, um sie umzuschalten oder weiterzuschalten.",
+                    buttons, selected -> {
+                        switch (selected) {
+                            case 0 -> toggleRoundFeature(player, arenaId, "shrinking_border_enabled");
+                            case 1 -> cycleRoundFeatureSetting(player, arenaId, "shrinking_border_delay_seconds");
+                            case 2 -> cycleRoundFeatureSetting(player, arenaId, "shrinking_border_duration_seconds");
+                            case 3 -> cycleRoundFeatureSetting(player, arenaId, "shrinking_border_start_size");
+                            case 4 -> cycleRoundFeatureSetting(player, arenaId, "shrinking_border_end_size");
+                            case 5 -> toggleRoundFeature(player, arenaId, "random_events_enabled");
+                            case 6 -> cycleRoundFeatureSetting(player, arenaId, "random_events_interval_seconds");
+                            case 7 -> cycleRoundFeatureSetting(player, arenaId, "random_events_duration_seconds");
+                            case 8 -> openBedrockRoundEventPool(player, arenaId);
+                            case 9 -> toggleRoundFeature(player, arenaId, "tracking_enabled");
+                            case 10 -> cycleRoundFeatureSetting(player, arenaId, "tracking_cooldown_seconds");
+                            case 11 -> cycleRoundFeatureSetting(player, arenaId, "tracking_range");
+                            case 12 -> openBedrockDetails(player, arenaId);
+                        }
+                    });
+        } catch (SQLException exception) {
+            player.sendMessage("§cRundenfunktionen konnten nicht geladen werden.");
+        }
+    }
+
+    private void openBedrockRoundEventPool(Player player, String arenaId) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            String encoded = arena.modeSetting("general", "random_events_pool",
+                    "speed,jump,haste,night_vision,slow_falling,glowing");
+            List<String> keys = List.of("speed", "jump", "haste", "night_vision", "slow_falling", "glowing", "slowness", "darkness");
+            List<String> buttons = keys.stream().map(key -> (java.util.Arrays.asList(encoded.split(",")).contains(key) ? "✓ " : "✗ ")
+                    + roundEventLabel(key)).collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+            buttons.add("Zurück");
+            plugin.getBedrockMenuService().show(player, "ManHunt • Event-Pool",
+                    "Wähle frei aus, welche Effekte zufällig ausgelöst werden dürfen.", buttons, selected -> {
+                        if (selected >= 0 && selected < keys.size()) {
+                            toggleRandomEvent(player, arenaId, keys.get(selected));
+                            openBedrockRoundEventPool(player, arenaId);
+                        } else openBedrockRoundFeatures(player, arenaId);
+                    });
+        } catch (SQLException exception) {
+            player.sendMessage("§cEvent-Pool konnte nicht geladen werden.");
         }
     }
 
@@ -1395,6 +1602,7 @@ public final class ArenaManagementMenu implements Listener {
             if (slot == 25) { toggleRandomLoot(player, holder.arenaId); return; }
             if (slot == 26) { cycleRandomLootDistance(player, holder.arenaId); return; }
             if (slot == 18) { openRandomLootPool(player, holder.arenaId, 0); return; }
+            if (slot == 19) { openRoundFeatures(player, holder.arenaId); return; }
             if (slot == 27) { openTeamLoadouts(player, holder.arenaId); return; }
             if (slot == 53) { player.closeInventory(); return; }
             String spawnName = holder.spawnActions.get(slot);
@@ -1433,6 +1641,15 @@ public final class ArenaManagementMenu implements Listener {
                         player.sendMessage("§cSpawnpunkt konnte nicht getestet werden: " + exception.getMessage());
                     }
                 } else openConfirm(player, holder.arenaId, spawnName);
+            }
+        } else if (holder.screen == Screen.ROUND_FEATURES) {
+            if (slot == 45) { openDetails(player, holder.arenaId); return; }
+            if (slot == 53) { player.closeInventory(); return; }
+            String action = holder.entries.get(slot);
+            if (action != null) {
+                if (action.startsWith("toggle:")) toggleRoundFeature(player, holder.arenaId, action.substring(7));
+                else if (action.startsWith("cycle:")) cycleRoundFeatureSetting(player, holder.arenaId, action.substring(6));
+                else if (action.startsWith("event:")) toggleRandomEvent(player, holder.arenaId, action.substring(6));
             }
         } else if (holder.screen == Screen.RANDOM_LOOT_POOL) {
             if (slot == 45) { openDetails(player, holder.arenaId); return; }
@@ -1633,6 +1850,7 @@ public final class ArenaManagementMenu implements Listener {
                     "Loot-Chance: " + arena.modeSetting("general", "random_loot_chance", "20") + "%",
                     "Mindestabstand: " + arena.modeSetting("general", "random_loot_min_distance", "20") + " Blöcke",
                     "Disconnect-Kulanz: " + arena.modeSetting("general", "disconnect_grace_seconds", "60") + "s",
+                    "Rundenfunktionen konfigurieren",
                     "Zur Arena-Übersicht"
             );
             plugin.getBedrockMenuService().show(player, "ManHunt • " + arena.displayName(),
@@ -1652,7 +1870,8 @@ public final class ArenaManagementMenu implements Listener {
                             case 10 -> cycleRandomLootChance(player, arenaId);
                             case 11 -> cycleRandomLootDistance(player, arenaId);
                             case 12 -> cycleDisconnectGrace(player, arenaId);
-                            case 13 -> openBedrockArenaList(player);
+                            case 13 -> openBedrockRoundFeatures(player, arenaId);
+                            case 14 -> openBedrockArenaList(player);
                         }
                     });
         } catch (SQLException | IllegalArgumentException exception) {
@@ -1905,7 +2124,7 @@ public final class ArenaManagementMenu implements Listener {
         return stack;
     }
 
-    private enum Screen { ARENAS, TEMPLATES, TEMPLATE_DETAILS, SETUP, TEAM_SETUP, MODE_SETUP, MODE_SETTINGS, REVIEW, DETAILS, RANDOM_LOOT_POOL, LOADOUT_TEAMS, LOADOUT_EDITOR, CONFIRM }
+    private enum Screen { ARENAS, TEMPLATES, TEMPLATE_DETAILS, SETUP, TEAM_SETUP, MODE_SETUP, MODE_SETTINGS, REVIEW, DETAILS, ROUND_FEATURES, RANDOM_LOOT_POOL, LOADOUT_TEAMS, LOADOUT_EDITOR, CONFIRM }
     private enum InputAction { RENAME, CHANGE_TEMPLATE, DUPLICATE }
     private record PendingInput(String arenaId, InputAction action) { }
 
