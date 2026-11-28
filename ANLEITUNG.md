@@ -119,6 +119,16 @@ Die Begrenzung wird pro Arena gespeichert. Die sichtbare Minecraft-WorldBorder i
 
 „Standard-Pool wiederherstellen“ setzt die ursprüngliche Auswahl zurück. Wenn du alle Items entfernst, bleibt der normale Truheninhalt erhalten und es wird kein eigener Random Loot eingesetzt. Loot-Chance und Mindestabstand stellst du weiterhin direkt in den Arena-Details ein. Der Pool wird nur bei aktiviertem Random Loot und innerhalb der Arena-Begrenzung verwendet.
 
+### Schrumpfende Arena, zufällige Events und Tracking
+
+Öffne in den Arena-Details den Punkt **Rundenfunktionen konfigurieren**. Alle Werte werden sofort und separat für die jeweilige Arena gespeichert. Die Funktionen sind standardmäßig ausgeschaltet.
+
+- **Schrumpfende Arena:** Aktivieren, Startverzögerung, Schrumpfdauer, optionale Startgröße (0 = automatisch aus der Arena-Grenze) und Endgröße einstellen. Die WorldBorder fährt nach der Verzögerung über die eingestellte Dauer auf die Endgröße herunter.
+- **Zufällige Events:** Aktivieren, Intervall und Wirkungsdauer festlegen. Im Event-Pool können Schnelligkeit, Sprungkraft, Eile, Nachtsicht, Schwerelosigkeit, Leuchten, Langsamkeit und Dunkelheit einzeln ein- oder ausgeschaltet werden. Ist der Pool leer, werden keine Events ausgelöst.
+- **Tracking-Items:** Aktivieren und Abklingzeit sowie Reichweite festlegen. Zu Rundenbeginn erhalten aktive Spieler einen markierten Kompass. Rechtsklick ortet den nächstgelegenen Gegner im selben Team-unabhängigen Spielbereich; Teamkameraden werden nicht als Ziel gewählt.
+
+Die Einstellungen sind auch über die nativen Geyser-/Floodgate-Formulare verfügbar. Die Effekte greifen nur in der temporären Arbeitskopie der laufenden Arena; die eigentliche Weltvorlage bleibt unverändert.
+
 ### Schritt 6 – Team-Startinventare
 
 Für jedes Team kannst du ein eigenes Startinventar festlegen. Wähle das Team aus und bearbeite das Inventar direkt im geöffneten Menü:
