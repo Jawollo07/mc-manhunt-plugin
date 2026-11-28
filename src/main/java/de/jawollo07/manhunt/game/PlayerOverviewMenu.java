@@ -44,6 +44,10 @@ public final class PlayerOverviewMenu implements Listener {
             viewer.sendMessage("§eAktuell ist keine Runde aktiv.");
             return;
         }
+        if (plugin.getBedrockMenuService().isBedrock(viewer)) {
+            openBedrockRoster(viewer, game);
+            return;
+        }
         RosterHolder holder = new RosterHolder();
         Inventory inventory = Bukkit.createInventory(holder, SIZE,
                 org.bukkit.ChatColor.GOLD + "ManHunt • Spielerübersicht");
@@ -122,6 +126,49 @@ public final class PlayerOverviewMenu implements Listener {
         }
         inventory.setItem(49, item(Material.CLOCK, "§eAktualisieren", List.of("§7Die Übersicht wird automatisch aktualisiert.")));
         inventory.setItem(53, item(Material.BARRIER, "§cSchließen", List.of("§7Menü schließen")));
+    }
+
+
+    private void openBedrockRoster(Player viewer, Game game) {
+        List<String> buttons = new ArrayList<>();
+        List<GamePlayer> targets = new ArrayList<>();
+        StringBuilder content = new StringBuilder()
+                .append("Modus: ").append(game.getMode().getDisplayName())
+                .append("\\nStatus: ").append(stateLabel(game.getState()))
+                .append("\\nSpieler: ").append(game.getPlayerCount()).append("/")
+                .append(game.getSettings().maxPlayers()).append("\\n");
+        long active = game.getPlayers().stream().filter(GamePlayer::isActiveForRound).count();
+        long eliminated = game.getPlayers().stream().filter(GamePlayer::isEliminated).count();
+        long disconnected = game.getPlayers().stream().filter(p -> !p.isConnected()).count();
+        content.append("Aktiv: ").append(active).append(" | Ausgeschieden: ").append(eliminated)
+                .append(" | Getrennt: ").append(disconnected);
+        for (GamePlayer participant : sortedParticipants(game)) {
+            Player target = Bukkit.getPlayer(participant.getUniqueId());
+            if (target == null || !target.isOnline() || target.getUniqueId().equals(viewer.getUniqueId())) continue;
+            Team team = game.getTeamManager().getTeamOf(target.getUniqueId()).orElse(null);
+            String role = game.getRoleManager().getRoleId(target.getUniqueId()).map(this::roleLabel).orElse("Keine Rolle");
+            buttons.add(playerName(target.getUniqueId()) + " • "
+                    + (team == null ? "Kein Team" : team.getName()) + " • " + role);
+            targets.add(participant);
+        }
+        buttons.add("Aktualisieren");
+        buttons.add("Zurück zur Lobby");
+        plugin.getBedrockMenuService().show(viewer, "ManHunt • Spieler", content.toString(), buttons, selected -> {
+            if (selected < targets.size()) {
+                GamePlayer participant = targets.get(selected);
+                Player target = Bukkit.getPlayer(participant.getUniqueId());
+                if (target != null && target.isOnline() && viewer.teleport(target.getLocation())) {
+                    viewer.setGameMode(org.bukkit.GameMode.SPECTATOR);
+                    viewer.sendMessage("§aDu beobachtest jetzt §e" + target.getName() + "§a.");
+                }
+                return;
+            }
+            if (selected == targets.size()) {
+                openBedrockRoster(viewer, plugin.getGameManager().getActiveGame().orElse(game));
+            } else if (selected == targets.size() + 1) {
+                plugin.getLobbyMenu().open(viewer);
+            }
+        });
     }
 
     private List<GamePlayer> sortedParticipants(Game game) {
