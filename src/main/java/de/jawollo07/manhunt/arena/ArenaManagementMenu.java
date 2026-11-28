@@ -440,7 +440,8 @@ public final class ArenaManagementMenu implements Listener {
             if (!pool.remove(eventKey)) pool.add(eventKey);
             String encoded = pool.stream().filter(s -> !s.isBlank()).collect(java.util.stream.Collectors.joining(","));
             plugin.getArenaService().save(arena.withModeSetting("general", "random_events_pool", encoded));
-            openRoundFeatures(player, arenaId);
+            if (plugin.getBedrockMenuService().isBedrock(player)) openBedrockRoundEventPool(player, arenaId);
+            else openRoundFeatures(player, arenaId);
         } catch (SQLException exception) {
             player.sendMessage("§cEvent-Auswahl konnte nicht gespeichert werden.");
         }
@@ -501,7 +502,6 @@ public final class ArenaManagementMenu implements Listener {
                     "Wähle frei aus, welche Effekte zufällig ausgelöst werden dürfen.", buttons, selected -> {
                         if (selected >= 0 && selected < keys.size()) {
                             toggleRandomEvent(player, arenaId, keys.get(selected));
-                            openBedrockRoundEventPool(player, arenaId);
                         } else openBedrockRoundFeatures(player, arenaId);
                     });
         } catch (SQLException exception) {
