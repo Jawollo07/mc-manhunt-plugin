@@ -124,7 +124,7 @@ Die Begrenzung wird pro Arena gespeichert. Die sichtbare Minecraft-WorldBorder i
 Öffne in den Arena-Details den Punkt **Rundenfunktionen konfigurieren**. Alle Werte werden sofort und separat für die jeweilige Arena gespeichert. Die Funktionen sind standardmäßig ausgeschaltet.
 
 - **Schrumpfende Arena:** Aktivieren, Startverzögerung, Schrumpfdauer, optionale Startgröße (0 = automatisch aus der Arena-Grenze) und Endgröße einstellen. Die WorldBorder fährt nach der Verzögerung über die eingestellte Dauer auf die Endgröße herunter.
-- **Zufällige Events:** Aktivieren, Intervall und Wirkungsdauer festlegen. Im Event-Pool können Schnelligkeit, Sprungkraft, Eile, Nachtsicht, Schwerelosigkeit, Leuchten, Langsamkeit und Dunkelheit einzeln ein- oder ausgeschaltet werden. Ist der Pool leer, werden keine Events ausgelöst.
+- **Zufällige Events:** Aktivieren, Intervall, Wirkungsdauer und Effektstärke festlegen. Im Event-Pool können Schnelligkeit, Sprungkraft, Eile, Nachtsicht, Schwerelosigkeit, Leuchten, Langsamkeit und Dunkelheit einzeln ein- oder ausgeschaltet werden. Ist der Pool leer, werden keine Events ausgelöst.
 - **Tracking-Items:** Aktivieren und Abklingzeit sowie Reichweite festlegen. Zu Rundenbeginn erhalten aktive Spieler einen markierten Kompass. Rechtsklick ortet den nächstgelegenen Gegner in derselben Arena-Welt; Teamkameraden werden nicht als Ziel gewählt. Im Assassin-Modus wird stattdessen das persönliche geheime Ziel verfolgt.
 
 Die Einstellungen sind auch über die nativen Geyser-/Floodgate-Formulare verfügbar. Die Effekte greifen nur in der temporären Arbeitskopie der laufenden Arena; die eigentliche Weltvorlage bleibt unverändert.
