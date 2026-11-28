@@ -331,6 +331,8 @@ public final class ArenaManagementMenu implements Listener {
                     arena.modeSetting("general", "random_events_interval_seconds", "180") + " Sekunden");
             putFeatureCycle(holder, inventory, 21, "random_events_duration_seconds", Material.POTION, "§eEvent-Wirkungsdauer",
                     arena.modeSetting("general", "random_events_duration_seconds", "30") + " Sekunden");
+            putFeatureCycle(holder, inventory, 22, "random_events_amplifier", Material.BLAZE_POWDER, "§eEvent-Stärke",
+                    (arena.modeIntSetting("general", "random_events_amplifier", 0) + 1) + " (Effektstufe)");
             putFeatureToggle(holder, inventory, 28, "tracking_enabled", Material.COMPASS, "§6Tracking-Items",
                     arena.modeBooleanSetting("general", "tracking_enabled", false));
             putFeatureCycle(holder, inventory, 29, "tracking_cooldown_seconds", Material.CLOCK, "§eTracker-Abklingzeit",
@@ -410,6 +412,7 @@ public final class ArenaManagementMenu implements Listener {
                 "shrinking_border_end_size", new int[]{10, 20, 30, 40, 50, 75, 100, 150, 200},
                 "random_events_interval_seconds", new int[]{30, 60, 90, 120, 180, 240, 300, 600},
                 "random_events_duration_seconds", new int[]{10, 15, 20, 30, 45, 60, 90, 120},
+                "random_events_amplifier", new int[]{0, 1, 2, 3, 4},
                 "tracking_cooldown_seconds", new int[]{0, 5, 10, 15, 20, 30, 45, 60, 90},
                 "tracking_range", new int[]{16, 32, 64, 96, 128, 192, 256, 512, 1024}
         );
@@ -459,6 +462,7 @@ public final class ArenaManagementMenu implements Listener {
                     "Zufällige Events: " + (arena.modeBooleanSetting("general", "random_events_enabled", false) ? "AN" : "AUS"),
                     "Event-Intervall: " + arena.modeSetting("general", "random_events_interval_seconds", "180") + "s",
                     "Event-Dauer: " + arena.modeSetting("general", "random_events_duration_seconds", "30") + "s",
+                    "Event-Stärke: " + (arena.modeIntSetting("general", "random_events_amplifier", 0) + 1),
                     "Event-Pool bearbeiten",
                     "Tracking-Items: " + (arena.modeBooleanSetting("general", "tracking_enabled", false) ? "AN" : "AUS"),
                     "Tracker-Abklingzeit: " + arena.modeSetting("general", "tracking_cooldown_seconds", "30") + "s",
@@ -477,11 +481,12 @@ public final class ArenaManagementMenu implements Listener {
                             case 5 -> toggleRoundFeature(player, arenaId, "random_events_enabled");
                             case 6 -> cycleRoundFeatureSetting(player, arenaId, "random_events_interval_seconds");
                             case 7 -> cycleRoundFeatureSetting(player, arenaId, "random_events_duration_seconds");
-                            case 8 -> openBedrockRoundEventPool(player, arenaId);
-                            case 9 -> toggleRoundFeature(player, arenaId, "tracking_enabled");
-                            case 10 -> cycleRoundFeatureSetting(player, arenaId, "tracking_cooldown_seconds");
-                            case 11 -> cycleRoundFeatureSetting(player, arenaId, "tracking_range");
-                            case 12 -> openBedrockDetails(player, arenaId);
+                            case 8 -> cycleRoundFeatureSetting(player, arenaId, "random_events_amplifier");
+                            case 9 -> openBedrockRoundEventPool(player, arenaId);
+                            case 10 -> toggleRoundFeature(player, arenaId, "tracking_enabled");
+                            case 11 -> cycleRoundFeatureSetting(player, arenaId, "tracking_cooldown_seconds");
+                            case 12 -> cycleRoundFeatureSetting(player, arenaId, "tracking_range");
+                            case 13 -> openBedrockDetails(player, arenaId);
                         }
                     });
         } catch (SQLException exception) {
