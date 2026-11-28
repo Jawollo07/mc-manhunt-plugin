@@ -125,7 +125,7 @@ Die Begrenzung wird pro Arena gespeichert. Die sichtbare Minecraft-WorldBorder i
 
 - **Schrumpfende Arena:** Aktivieren, Startverzögerung, Schrumpfdauer, optionale Startgröße (0 = automatisch aus der Arena-Grenze) und Endgröße einstellen. Die WorldBorder fährt nach der Verzögerung über die eingestellte Dauer auf die Endgröße herunter.
 - **Zufällige Events:** Aktivieren, Intervall und Wirkungsdauer festlegen. Im Event-Pool können Schnelligkeit, Sprungkraft, Eile, Nachtsicht, Schwerelosigkeit, Leuchten, Langsamkeit und Dunkelheit einzeln ein- oder ausgeschaltet werden. Ist der Pool leer, werden keine Events ausgelöst.
-- **Tracking-Items:** Aktivieren und Abklingzeit sowie Reichweite festlegen. Zu Rundenbeginn erhalten aktive Spieler einen markierten Kompass. Rechtsklick ortet den nächstgelegenen Gegner im selben Team-unabhängigen Spielbereich; Teamkameraden werden nicht als Ziel gewählt.
+- **Tracking-Items:** Aktivieren und Abklingzeit sowie Reichweite festlegen. Zu Rundenbeginn erhalten aktive Spieler einen markierten Kompass. Rechtsklick ortet den nächstgelegenen Gegner in derselben Arena-Welt; Teamkameraden werden nicht als Ziel gewählt. Im Assassin-Modus wird stattdessen das persönliche geheime Ziel verfolgt.
 
 Die Einstellungen sind auch über die nativen Geyser-/Floodgate-Formulare verfügbar. Die Effekte greifen nur in der temporären Arbeitskopie der laufenden Arena; die eigentliche Weltvorlage bleibt unverändert.
 
@@ -512,6 +512,6 @@ Fehlerberichte und Verbesserungsvorschläge: https://github.com/Jawollo07/mc-man
 
 ## Bedrock-Clients (Geyser + Floodgate)
 
-Wenn Geyser und Floodgate installiert sind, erkennt ManHunt Bedrock-Spieler über die offizielle Floodgate-API und öffnet native Bedrock-Formulare statt Java-Inventarfenstern. Das betrifft Lobby, Admin-Menü, Spielerübersicht sowie Arena-/Vorlagenverwaltung, Arena-Setup, Modusregeln, Team-Spawnpunkte und den Random-Loot-Pool. Java-Spieler behalten die bisherigen Inventar-Menüs. Floodgate ist eine optionale Abhängigkeit; ohne Floodgate bleibt das Plugin für Java-Clients nutzbar.
+Wenn Geyser und Floodgate installiert sind, erkennt ManHunt Bedrock-Spieler über die offizielle Floodgate-API und öffnet native Bedrock-Formulare statt Java-Inventarfenstern. Das betrifft Lobby, Admin-Menü, Spielerübersicht sowie Arena-/Vorlagenverwaltung, Arena-Setup, Modusregeln, Team-Spawnpunkte, Random-Loot-Pool und Rundenfunktionen (schrumpfende Arena, zufällige Events und Tracking-Items). Java-Spieler behalten die bisherigen Inventar-Menüs. Floodgate ist eine optionale Abhängigkeit; ohne Floodgate bleibt das Plugin für Java-Clients nutzbar.
 
 **Team-Startinventare auf Bedrock:** Lege die gewünschten Items und Rüstung in dein eigenes Spielerinventar und wähle beim gewünschten Team „Mein aktuelles Inventar als Startinventar speichern“. Zurücksetzen ist ebenfalls über das Bedrock-Formular möglich.
