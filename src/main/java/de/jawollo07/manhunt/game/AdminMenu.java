@@ -59,8 +59,7 @@ public final class AdminMenu implements Listener {
             if (game.getState() == GameState.WAITING || game.getState() == GameState.LOBBY) {
                 buttons.add("Countdown starten"); actions.add("start");
                 buttons.add("Teams verwalten"); actions.add("teams");
-                buttons.add("Spieler verwalten"); actions.add("manageplayers");
-                buttons.add("Spieler verwalten"); actions.add("manageplayers");
+                buttons.add("Start erzwingen"); actions.add("force-start");
             } else if (game.getState() == GameState.COUNTDOWN) {
                 buttons.add("Countdown abbrechen"); actions.add("cancel");
                 buttons.add("Teams verwalten"); actions.add("teams");
@@ -69,6 +68,7 @@ public final class AdminMenu implements Listener {
             } else {
                 buttons.add("Runde stoppen"); actions.add("stop");
             }
+            buttons.add("Spieler verwalten"); actions.add("manageplayers");
             buttons.add("Spielerübersicht"); actions.add("players");
             buttons.add("Arenen verwalten"); actions.add("arenas");
             buttons.add("Aktualisieren"); actions.add("refresh");
@@ -76,6 +76,7 @@ public final class AdminMenu implements Listener {
                 if (selected < 0 || selected >= actions.size()) return;
                 switch (actions.get(selected)) {
                     case "start" -> Bukkit.dispatchCommand(player, "manhunt game start");
+                    case "force-start" -> Bukkit.dispatchCommand(player, "manhunt game force-start");
                     case "cancel" -> Bukkit.dispatchCommand(player, "manhunt game cancel");
                     case "stop" -> Bukkit.dispatchCommand(player, "manhunt game stop Admin-Steuerung");
                     case "reset" -> Bukkit.dispatchCommand(player, "manhunt game reset");
@@ -263,6 +264,11 @@ public final class AdminMenu implements Listener {
         }
         inventory.setItem(25, item(Material.PLAYER_HEAD, "§bSpieler verwalten",
                 "§7Spielerstatus, Bereitschaft und Lobby-Entfernung."));
+        if (game.getState() == GameState.WAITING || game.getState() == GameState.LOBBY) {
+            inventory.setItem(23, item(Material.ORANGE_CONCRETE, "§6Start erzwingen",
+                    "§7Setzt alle anwesenden Spieler bereit.",
+                    "§7Das Mindestlimit bleibt aktiv."));
+        }
         inventory.setItem(24, item(Material.MAP, "§aArenen verwalten",
                 "§7Arenen, Vorlagen und Spawnpunkte bearbeiten."));
         if (game.getState() == GameState.WAITING || game.getState() == GameState.LOBBY
@@ -436,7 +442,8 @@ public final class AdminMenu implements Listener {
             return;
         }
         int slot = event.getRawSlot();
-        if ((slot == 49 && holder.screen != Screen.TEAM_ASSIGNMENTS) || (holder.screen == Screen.SETTINGS && slot == 26)) {
+        if ((slot == 49 && holder.screen != Screen.TEAM_ASSIGNMENTS) || (holder.screen == Screen.SETTINGS && slot == 26)
+                || (holder.screen == Screen.PLAYER_ACTIONS && slot == 26)) {
             player.closeInventory();
             return;
         }
@@ -509,6 +516,11 @@ public final class AdminMenu implements Listener {
                 active.setLobbyTeamPreference(playerId, next.isEmpty() ? null : next);
                 openTeamAssignments(player);
             }
+            return;
+        }
+        if (holder.screen == Screen.OVERVIEW && slot == 23) {
+            Bukkit.dispatchCommand(player, "manhunt game force-start");
+            open(player);
             return;
         }
         if (holder.screen == Screen.OVERVIEW && slot == 22) {
