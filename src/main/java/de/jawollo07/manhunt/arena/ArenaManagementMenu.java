@@ -1,6 +1,7 @@
 package de.jawollo07.manhunt.arena;
 
 import de.jawollo07.manhunt.ManHuntPlugin;
+import de.jawollo07.manhunt.ui.InventoryUi;
 import de.jawollo07.manhunt.game.Game;
 import de.jawollo07.manhunt.game.RandomLootPool;
 import net.kyori.adventure.text.Component;
@@ -2360,6 +2361,7 @@ public final class ArenaManagementMenu implements Listener {
     private Inventory inventory(MenuHolder holder, String title) {
         Inventory inventory = Bukkit.createInventory(holder, SIZE, Component.text(title));
         holder.inventory = inventory;
+        if (holder.screen != Screen.LOADOUT_EDITOR) InventoryUi.frame(inventory);
         return inventory;
     }
 
