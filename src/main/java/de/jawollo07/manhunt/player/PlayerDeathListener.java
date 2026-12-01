@@ -5,6 +5,9 @@ import de.jawollo07.manhunt.game.GameLifecycleService;
 import de.jawollo07.manhunt.game.GameManager;
 import de.jawollo07.manhunt.game.GameState;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import net.kyori.adventure.text.Component;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -32,7 +35,19 @@ public final class PlayerDeathListener implements Listener {
         event.setKeepInventory(true);
         event.setKeepLevel(true);
         event.getDrops().clear();
-        Player killer = victim.getKiller();
+        // Player#getKiller() can retain an earlier attacker even when the
+        // final cause of death is fall damage, lava, drowning, etc. Attribute a
+        // kill only when the fatal damage event itself came from a player.
+        Player killer = null;
+        EntityDamageEvent finalDamage = victim.getLastDamageCause();
+        if (finalDamage instanceof EntityDamageByEntityEvent byEntity) {
+            if (byEntity.getDamager() instanceof Player directAttacker) {
+                killer = directAttacker;
+            } else if (byEntity.getDamager() instanceof Projectile projectile
+                    && projectile.getShooter() instanceof Player projectileShooter) {
+                killer = projectileShooter;
+            }
+        }
         String previousRole = game.getRoleManager().getRoleId(victim.getUniqueId()).orElse("");
         lifecycle.playerDied(victim.getUniqueId(), killer == null ? null : killer.getUniqueId());
         String currentRole = game.getRoleManager().getRoleId(victim.getUniqueId()).orElse("");
