@@ -196,8 +196,7 @@ public final class AdminMenu implements Listener {
                             openBedrockPlayerActions(admin, targetId);
                         }
                         case "kick" -> {
-                            String playerName = Bukkit.getOfflinePlayer(targetId).getName();
-                            if (playerName != null) Bukkit.dispatchCommand(admin, "manhunt game kick " + playerName);
+                            Bukkit.dispatchCommand(admin, "manhunt game kick " + targetId);
                             openBedrockPlayers(admin);
                         }
                         case "overview" -> plugin.getPlayerOverviewMenu().open(admin);
@@ -475,8 +474,7 @@ public final class AdminMenu implements Listener {
                 return;
             }
             if (slot == 15 && lobby) {
-                String targetName = Bukkit.getOfflinePlayer(targetId).getName();
-                if (targetName != null) Bukkit.dispatchCommand(player, "manhunt game kick " + targetName);
+                Bukkit.dispatchCommand(player, "manhunt game kick " + targetId);
                 openPlayerManagement(player);
                 return;
             }
