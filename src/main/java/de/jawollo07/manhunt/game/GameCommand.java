@@ -714,9 +714,16 @@ public final class GameCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 2 && args[0].equalsIgnoreCase("game")) {
             List<String> actions = sender.hasPermission("manhunt.admin")
-                    ? List.of("create", "join", "leave", "ready", "invite", "accept", "vote", "start", "cancel", "status", "lobby", "stop", "reset", "rematch")
+                    ? List.of("create", "join", "leave", "ready", "invite", "accept", "vote", "start", "force-start", "kick", "cancel", "status", "lobby", "stop", "reset", "rematch")
                     : List.of("join", "leave", "ready", "invite", "accept", "vote", "status", "lobby");
             return filter(actions, args[1]);
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("game") && args[1].equalsIgnoreCase("kick")
+                && sender.hasPermission("manhunt.admin")) {
+            return filter(plugin.getGameManager().getActiveGame().stream()
+                    .flatMap(game -> game.getPlayers().stream())
+                    .map(participant -> Bukkit.getOfflinePlayer(participant.getUniqueId()).getName())
+                    .filter(java.util.Objects::nonNull).toList(), args[2]);
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("game") && args[1].equalsIgnoreCase("invite")) {
             return filter(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList(), args[2]);
