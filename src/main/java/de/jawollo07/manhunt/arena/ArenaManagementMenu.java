@@ -259,7 +259,7 @@ public final class ArenaManagementMenu implements Listener {
                     "§7Schrumpfende Arena, zufällige Events",
                     "§7und Tracking-Items pro Arena einstellen.",
                     "§eKlicken zum Bearbeiten"));
-            inventory.setItem(17, item(Material.COMPASS, "§eTeam-Spawnpunkte zuweisen",
+            inventory.setItem(8, item(Material.COMPASS, "§eTeam-Spawnpunkte zuweisen",
                     "§7Ordne jedem Team beliebige vorhandene",
                     "§7Spawnpunkte zu – auch teamübergreifend.",
                     "§eKlicken zum Bearbeiten"));
@@ -1686,7 +1686,7 @@ public final class ArenaManagementMenu implements Listener {
             if (slot == 24) { cycleRandomLootChance(player, holder.arenaId); return; }
             if (slot == 25) { toggleRandomLoot(player, holder.arenaId); return; }
             if (slot == 26) { cycleRandomLootDistance(player, holder.arenaId); return; }
-            if (slot == 17) { openSpawnAssignmentTeams(player, holder.arenaId); return; }
+            if (slot == 8) { openSpawnAssignmentTeams(player, holder.arenaId); return; }
             if (slot == 18) { openRandomLootPool(player, holder.arenaId, 0); return; }
             if (slot == 19) { openRoundFeatures(player, holder.arenaId); return; }
             if (slot == 27) { openTeamLoadouts(player, holder.arenaId); return; }
