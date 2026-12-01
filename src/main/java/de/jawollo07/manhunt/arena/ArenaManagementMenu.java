@@ -858,6 +858,7 @@ public final class ArenaManagementMenu implements Listener {
                 "§7Diese Aktion kann nicht rückgängig gemacht werden."));
         inventory.setItem(11, item(Material.LIME_CONCRETE, "§aJa, löschen"));
         inventory.setItem(15, item(Material.RED_CONCRETE, "§cAbbrechen"));
+        InventoryUi.frame(inventory);
         player.openInventory(inventory);
     }
 
