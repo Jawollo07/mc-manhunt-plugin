@@ -1,6 +1,7 @@
 package de.jawollo07.manhunt.player;
 
 import de.jawollo07.manhunt.game.Game;
+import de.jawollo07.manhunt.game.GamePlayer;
 import de.jawollo07.manhunt.game.GameLifecycleService;
 import de.jawollo07.manhunt.game.GameManager;
 import de.jawollo07.manhunt.game.GameState;
