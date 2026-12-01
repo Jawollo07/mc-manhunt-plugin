@@ -248,10 +248,9 @@ public final class GameLifecycleService {
         Arena arena = game.getArena();
         Team team = game.getTeamManager().getTeamOf(participant.getUniqueId()).orElse(null);
         if (team != null) {
-            String teamKey = "team:" + slug(team.getName());
-            java.util.List<ArenaSpawnPoint> teamSpawns = arena.spawnPoints().values().stream()
-                    .filter(point -> point.name().equalsIgnoreCase(teamKey)
-                            || point.name().toLowerCase(java.util.Locale.ROOT).startsWith(teamKey + ":"))
+            String teamKey = slug(team.getName());
+            java.util.List<ArenaSpawnPoint> teamSpawns = de.jawollo07.manhunt.arena.SpawnAssignments
+                    .assignedPoints(arena, teamKey).stream()
                     .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
             if (!teamSpawns.isEmpty()) {
                 java.util.Collections.shuffle(teamSpawns);
