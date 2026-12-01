@@ -228,7 +228,10 @@ public final class GameLifecycleService {
 
         try {
             StartInventoryData loadout = StartInventoryData.decode(encoded);
-            inventory.setContents(loadout.contents());
+            // The serialized contents array contains exactly the 36 storage slots.
+            // PlayerInventory#setContents expects the complete inventory layout on some
+            // server implementations; use the dedicated storage setter to avoid size errors.
+            inventory.setStorageContents(loadout.contents());
             inventory.setArmorContents(loadout.armor());
             inventory.setExtraContents(loadout.extra());
             player.updateInventory();
