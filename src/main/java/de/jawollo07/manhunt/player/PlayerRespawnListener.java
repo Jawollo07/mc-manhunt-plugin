@@ -39,6 +39,7 @@ public final class PlayerRespawnListener implements Listener {
         Location arenaSpawn = lifecycle.getRespawnLocation(event.getPlayer().getUniqueId());
         if (arenaSpawn != null) event.setRespawnLocation(arenaSpawn);
 
+        java.util.UUID playerId = event.getPlayer().getUniqueId();
         // Potion effects and other role state applied during PlayerRespawnEvent
         // can be cleared by Bukkit while the player is being recreated. Restore
         // mode-specific state one tick later, but only if this is still the same
@@ -46,7 +47,7 @@ public final class PlayerRespawnListener implements Listener {
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             Game active = gameManager.getActiveGame().orElse(null);
             if (active != game || active.getState() != GameState.RUNNING) return;
-            GamePlayer participant = active.getPlayer(event.getPlayer().getUniqueId()).orElse(null);
+            GamePlayer participant = active.getPlayer(playerId).orElse(null);
             if (participant == null || participant.getStatus() != PlayerStatus.PLAYING) return;
             active.getMode().onPlayerRespawn(active, participant);
         }, 1L);
