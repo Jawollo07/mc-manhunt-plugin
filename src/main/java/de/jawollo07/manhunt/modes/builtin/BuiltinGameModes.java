@@ -572,6 +572,21 @@ public final class BuiltinGameModes {
             }
         }
 
+        @Override public void onPlayerJoin(Game game, GamePlayer participant) {
+            super.onPlayerJoin(game, participant);
+            if (bossId == null || !bossId.equals(participant.getUniqueId())
+                    || participant.getStatus() != PlayerStatus.PLAYING) return;
+            Player boss = Bukkit.getPlayer(participant.getUniqueId());
+            if (boss == null) return;
+            double maxHealth = Math.max(20, Math.min(60,
+                    game.getArena().modeIntSetting(getId(), "boss_health", 40)));
+            boss.setMaxHealth(maxHealth);
+            if (boss.getHealth() > maxHealth) boss.setHealth(maxHealth);
+            apply(boss, PotionEffectType.RESISTANCE, Integer.MAX_VALUE, 1);
+            apply(boss, PotionEffectType.STRENGTH, Integer.MAX_VALUE, 1);
+            boss.sendMessage("§cDeine Juggernaut-Fähigkeiten wurden nach deiner Rückkehr wiederhergestellt.");
+        }
+
         @Override public void onPlayerDeath(Game game, GamePlayer victim, UUID killerId) {
             if (victim.isEliminated()) return;
             eliminate(game, victim);
@@ -686,6 +701,19 @@ public final class BuiltinGameModes {
             } else {
                 Player player = Bukkit.getPlayer(participant.getUniqueId());
                 if (player != null) player.sendMessage("§bÜberlebe bis zum Zeitlimit oder entkomme!");
+            }
+        }
+
+        @Override public void onPlayerRespawn(Game game, GamePlayer participant) {
+            if (participant.getStatus() != PlayerStatus.PLAYING) return;
+            if (!"infected".equalsIgnoreCase(
+                    game.getRoleManager().getRoleId(participant.getUniqueId()).orElse(""))) return;
+            Player player = Bukkit.getPlayer(participant.getUniqueId());
+            if (player != null) {
+                // Bukkit clears potion effects as part of the respawn sequence.
+                // Reapply the infected speed after the player has fully respawned.
+                apply(player, PotionEffectType.SPEED, 20 * 60 * 10, 0);
+                player.sendMessage("§2Du bist infiziert. §7Jage die verbliebenen Überlebenden!");
             }
         }
 
