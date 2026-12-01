@@ -11,7 +11,7 @@ Ein modulares Minecraft-Manhunt-Minispiel-Plugin für Paper. Es bietet vier Spie
 - Spielereinladungen per Lobby-Befehl.
 - Schnelles Rematch mit derselben Arena, demselben Modus und den zuvor teilnehmenden Online-Spielern.
 - Zuschauer können über die Spielerübersicht aktive Spieler verfolgen.
-- Admin-GUI zur Modus- und Arena-Auswahl, Spielerverwaltung und Steuerung der Runde.
+- Admin-GUI zur Modus- und Arena-Auswahl, Spielerverwaltung (Status, Bereitschaft, Lobby-Entfernung), Teamzuweisung sowie Rundensteuerung mit normalem und erzwungenem Start.
 - Geführtes Arena-Setup mit Kartenvorlagen, Spawnpunkten, optionalen 3D-Arena-Grenzen (zwei Eckpunkte) und Abschlussprüfung.
 - Frei konfigurierbare Rundenfunktionen pro Arena: schrumpfende WorldBorder, zufällige Effekt-Events mit eigenem Event-Pool und Gegner-Tracking per Kompass.
 - Frei benennbare Arena-Spawnpunkte und flexible Team-Zuweisung: Ein Spawnpunkt kann mehreren Teams zugeordnet werden und jedes Team kann mehrere Spawnpunkte nutzen; die Auswahl erfolgt zufällig.
@@ -85,6 +85,8 @@ Alle Befehle können auch mit dem Alias `/mh` verwendet werden.
 | `/manhunt game vote <arena>` | Für eine Arena abstimmen |
 | `/manhunt game rematch` | Letzte Runde erneut erstellen (Admin) |
 | `/manhunt game start` | Countdown manuell starten (Admin) |
+| `/manhunt game force-start` | Alle anwesenden Spieler bereit setzen und Countdown starten (Admin; Mindestspielerzahl bleibt aktiv) |
+| `/manhunt game kick <spieler>` | Spieler vor Rundenbeginn aus der Lobby entfernen (Admin) |
 | `/manhunt game cancel` | Countdown abbrechen (Admin) |
 | `/manhunt game status` | Rundenstatus anzeigen |
 | `/manhunt game stop [grund]` | Runde stoppen (Admin) |
