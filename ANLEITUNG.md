@@ -297,7 +297,7 @@ Ein Spieler wird Juggernaut, alle anderen werden Jäger. Der Juggernaut gewinnt,
 - **Start-Infizierte:** automatisch oder feste Anzahl (1, 2 oder 3; maximal Spielerzahl minus eins).
 - **Zeitlimit:** Arena-Wert oder globales Server-Zeitlimit.
 
-Wird ein Überlebender durch den direkten Angriff eines Infizierten getötet (Nahkampf oder Projektil), wechselt er nach dem Respawn ins Infizierten-Team. Umwelttode wie Fallschaden, Lava oder Ertrinken infizieren nicht; der Spieler respawnt in seinem bisherigen Team. Infizierte können durch direkte Angriffe von Überlebenden ausgeschaltet werden. Die Infizierten gewinnen, wenn keine Überlebenden mehr übrig sind. Die Überlebenden gewinnen, wenn sie bis zum Zeitlimit durchhalten.
+Wird ein Überlebender durch den direkten Angriff eines Infizierten getötet (Nahkampf oder Projektil), wechselt er nach dem Respawn ins Infizierten-Team. Umwelttode wie Fallschaden, Lava oder Ertrinken infizieren nicht; der Spieler respawnt in seinem bisherigen Team. Infizierte können durch direkte Angriffe von Überlebenden ausgeschaltet werden. Die Infizierten gewinnen, wenn keine Überlebenden mehr übrig sind. Die Überlebenden gewinnen, wenn sie bis zum Zeitlimit durchhalten. Die infizierte Rolle und ihr Geschwindigkeits-Effekt werden nach jedem Respawn wiederhergestellt. Auch ein zurückkehrender Juggernaut erhält seine Rollen-Effekte erneut, ohne dabei seine bereits verlorenen Lebenspunkte zurückzusetzen.
 
 ### Zeitlimit
 
