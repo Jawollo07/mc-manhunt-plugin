@@ -707,12 +707,22 @@ public final class ArenaManagementMenu implements Listener {
                 for (int i = 0; i < Math.min(4, armor.length); i++) inventory.setItem(36 + i, armor[i]);
                 if (extra.length > 0) inventory.setItem(40, extra[0]);
             }
-            inventory.setItem(41, item(Material.IRON_HELMET, "§eRüstung",
-                    "§7Slots 36–39: Schuhe bis Helm"));
-            inventory.setItem(42, item(Material.SHIELD, "§eSchildhand",
-                    "§7Slot 40: Schildhand / Offhand"));
+            int itemCount = 0;
+            for (ItemStack stack : inventory.getContents()) {
+                if (stack != null && !stack.getType().isAir()) itemCount++;
+            }
+            inventory.setItem(41, item(Material.COPY, "§bAktuelles Inventar übernehmen",
+                    "§7Kopiert dein Inventar beim Öffnen",
+                    "§7des Editors in dieses Team-Loadout.",
+                    "§7Belegte Slots: §f" + itemCount));
+            inventory.setItem(42, item(Material.BUCKET, "§cAlle Items leeren",
+                    "§7Leert die 36 normalen Inventarplätze."));
+            inventory.setItem(43, item(Material.IRON_CHESTPLATE, "§cRüstung leeren",
+                    "§7Leert Schuhe, Hose, Brustplatte und Helm."));
+            inventory.setItem(44, item(Material.SHIELD, "§cOffhand leeren",
+                    "§7Entfernt das Item in der Schildhand."));
             inventory.setItem(45, item(Material.LIME_CONCRETE, "§aStartinventar speichern",
-                    "§7Speichert alle belegten Slots dieses Teams."));
+                    "§7Speichert Items, Rüstung und Offhand."));
             inventory.setItem(47, item(Material.BARRIER, "§cStartinventar zurücksetzen",
                     "§7Entfernt die Team-Konfiguration."));
             inventory.setItem(49, item(Material.ARROW, "§eZurück zur Team-Auswahl"));
@@ -726,6 +736,25 @@ public final class ArenaManagementMenu implements Listener {
             player.sendMessage("§cStartinventar konnte nicht geladen werden: " + exception.getMessage());
             openTeamLoadouts(player, arenaId);
         }
+    }
+
+    private void copyOriginalInventoryToLoadout(Player player, MenuHolder holder) {
+        StartInventoryData source = loadoutEditorBackups.get(player.getUniqueId());
+        if (source == null) {
+            player.sendMessage("§cDas ursprüngliche Inventar ist nicht mehr verfügbar. Öffne den Editor erneut.");
+            return;
+        }
+        ItemStack[] contents = source.contents();
+        ItemStack[] armor = source.armor();
+        ItemStack[] extra = source.extra();
+        for (int i = 0; i < 36; i++) holder.inventory.setItem(i, i < contents.length ? contents[i] : null);
+        for (int i = 0; i < 4; i++) holder.inventory.setItem(36 + i, i < armor.length ? armor[i] : null);
+        holder.inventory.setItem(40, extra.length > 0 ? extra[0] : null);
+        player.sendMessage("§aDein ursprüngliches Inventar wurde in das Loadout kopiert.");
+    }
+
+    private void clearLoadoutSection(MenuHolder holder, int firstSlot, int lastSlot) {
+        for (int slot = firstSlot; slot <= lastSlot; slot++) holder.inventory.setItem(slot, null);
     }
 
     private void restoreLoadoutEditorBackup(Player player) {
@@ -1539,7 +1568,11 @@ public final class ArenaManagementMenu implements Listener {
                 return;
             }
             event.setCancelled(true);
-            if (editorSlot == 45) saveLoadout(editor, holder, false);
+            if (editorSlot == 41) copyOriginalInventoryToLoadout(editor, holder);
+            else if (editorSlot == 42) clearLoadoutSection(holder, 0, 35);
+            else if (editorSlot == 43) clearLoadoutSection(holder, 36, 39);
+            else if (editorSlot == 44) clearLoadoutSection(holder, 40, 40);
+            else if (editorSlot == 45) saveLoadout(editor, holder, false);
             else if (editorSlot == 47) saveLoadout(editor, holder, true);
             else if (editorSlot == 49) openTeamLoadouts(editor, holder.arenaId);
             else if (editorSlot == 53) editor.closeInventory();
