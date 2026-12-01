@@ -1930,6 +1930,7 @@ public final class ArenaManagementMenu implements Listener {
                     "Arena-Grenze: Pos 2 setzen",
                     "Spielmodi konfigurieren",
                     "Team-Spawnpunkte konfigurieren",
+                    "Teams Spawnpunkten zuweisen",
                     "Team-Startinventare",
                     "Random-Loot-Pool bearbeiten",
                     "Random Loot: " + (arena.modeBooleanSetting("general", "random_loot_enabled", false) ? "AN" : "AUS"),
@@ -1950,14 +1951,15 @@ public final class ArenaManagementMenu implements Listener {
                             case 4 -> setBoundsCorner(player, arenaId, 2);
                             case 5 -> openBedrockModeSetup(player, arenaId);
                             case 6 -> openBedrockTeamSetup(player, arenaId);
-                            case 7 -> openBedrockTeamLoadouts(player, arenaId);
-                            case 8 -> openBedrockLootPool(player, arenaId, 0);
-                            case 9 -> toggleRandomLoot(player, arenaId);
-                            case 10 -> cycleRandomLootChance(player, arenaId);
-                            case 11 -> cycleRandomLootDistance(player, arenaId);
-                            case 12 -> cycleDisconnectGrace(player, arenaId);
-                            case 13 -> openBedrockRoundFeatures(player, arenaId);
-                            case 14 -> openBedrockArenaList(player);
+                            case 7 -> openBedrockSpawnAssignmentTeams(player, arenaId);
+                            case 8 -> openBedrockTeamLoadouts(player, arenaId);
+                            case 9 -> openBedrockLootPool(player, arenaId, 0);
+                            case 10 -> toggleRandomLoot(player, arenaId);
+                            case 11 -> cycleRandomLootChance(player, arenaId);
+                            case 12 -> cycleRandomLootDistance(player, arenaId);
+                            case 13 -> cycleDisconnectGrace(player, arenaId);
+                            case 14 -> openBedrockRoundFeatures(player, arenaId);
+                            case 15 -> openBedrockArenaList(player);
                         }
                     });
         } catch (SQLException | IllegalArgumentException exception) {
