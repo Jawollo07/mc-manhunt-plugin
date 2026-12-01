@@ -13,6 +13,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -23,6 +25,7 @@ import java.util.UUID;
 
 /** Implements the four active Juggernaut abilities with independent cooldowns. */
 public final class JuggernautAbilityListener implements Listener {
+    private static final NamespacedKey ABILITY_KEY = new NamespacedKey("manhunt", "juggernaut_ability");
     private final GameManager games;
     private final Map<UUID, Map<String, Long>> cooldowns = new HashMap<>();
 
@@ -42,7 +45,13 @@ public final class JuggernautAbilityListener implements Listener {
                 .filter(participant -> participant.getStatus() == PlayerStatus.PLAYING).isEmpty()
                 || !game.getRoleManager().getRoleId(boss.getUniqueId()).filter("juggernaut"::equals).isPresent()) return;
 
-        Material held = boss.getInventory().getItemInMainHand().getType();
+        ItemStack heldItem = boss.getInventory().getItemInMainHand();
+        ItemMeta heldMeta = heldItem.getItemMeta();
+        // Only the ability items issued by ManHunt may activate skills. A normal
+        // blaze rod, iron ingot, goat horn or golden apple must remain usable.
+        if (heldMeta == null || !heldMeta.getPersistentDataContainer()
+                .has(ABILITY_KEY, PersistentDataType.STRING)) return;
+        Material held = heldItem.getType();
         switch (held) {
             case BLAZE_ROD -> {
                 if (!game.getArena().modeBooleanSetting("juggernaut", "ability_slam", true)) return;
@@ -113,6 +122,8 @@ public final class JuggernautAbilityListener implements Listener {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.setDisplayName("§c" + name);
+            meta.getPersistentDataContainer().set(ABILITY_KEY, PersistentDataType.STRING,
+                    name.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'));
             item.setItemMeta(meta);
         }
         return item;
