@@ -259,6 +259,10 @@ public final class ArenaManagementMenu implements Listener {
                     "§7Schrumpfende Arena, zufällige Events",
                     "§7und Tracking-Items pro Arena einstellen.",
                     "§eKlicken zum Bearbeiten"));
+            inventory.setItem(17, item(Material.COMPASS, "§eTeam-Spawnpunkte zuweisen",
+                    "§7Ordne jedem Team beliebige vorhandene",
+                    "§7Spawnpunkte zu – auch teamübergreifend.",
+                    "§eKlicken zum Bearbeiten"));
             inventory.setItem(18, item(Material.HOPPER, "§6Random-Loot-Pool bearbeiten",
                     "§7Lege fest, welche Items in den",
                     "§7Loot-Truhen dieser Arena erscheinen dürfen.",
@@ -583,6 +587,71 @@ public final class ArenaManagementMenu implements Listener {
         } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
             player.sendMessage("§cStandard-Pool konnte nicht wiederhergestellt werden: " + exception.getMessage());
             openRandomLootPool(player, arenaId, 0);
+        }
+    }
+
+    private void openSpawnAssignmentTeams(Player player, String arenaId) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockSpawnAssignmentTeams(player, arenaId); return; }
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            MenuHolder holder = new MenuHolder(Screen.SPAWN_ASSIGN_TEAMS, arenaId, null);
+            Inventory inventory = inventory(holder, "ManHunt • Spawn-Zuweisung");
+            inventory.setItem(4, item(Material.COMPASS, "§eTeams Spawnpunkten zuweisen",
+                    "§7Wähle ein Team und markiere anschließend",
+                    "§7alle Spawnpunkte, an denen es starten darf."));
+            String[] teams = {"assassins", "hitmen", "survivors", "juggernaut", "hunters", "infected"};
+            String[] labels = {"Assassinen", "Hitmen", "Überlebende", "Juggernaut", "Jäger", "Infizierte"};
+            int[] slots = {10, 11, 12, 14, 15, 16};
+            for (int i = 0; i < teams.length; i++) {
+                holder.entries.put(slots[i], teams[i]);
+                inventory.setItem(slots[i], item(Material.WHITE_BANNER, "§b" + labels[i],
+                        "§7Zugewiesene Spawnpunkte: §f" + SpawnAssignments.assignedNames(arena, teams[i]).size(),
+                        "§eKlicken zum Bearbeiten"));
+            }
+            inventory.setItem(45, item(Material.ARROW, "§eZurück zur Arena"));
+            inventory.setItem(53, item(Material.BARRIER, "§cSchließen"));
+            player.openInventory(inventory);
+        } catch (SQLException exception) { player.sendMessage("§cSpawn-Zuweisungen konnten nicht geladen werden."); }
+    }
+
+    private void openSpawnAssignmentPoints(Player player, String arenaId, String team) {
+        if (plugin.getBedrockMenuService().isBedrock(player)) { openBedrockSpawnAssignmentPoints(player, arenaId, team); return; }
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            List<ArenaSpawnPoint> points = arena.spawnPoints().values().stream()
+                    .filter(point -> !point.name().equalsIgnoreCase("default") && !point.name().equalsIgnoreCase("extraction"))
+                    .sorted(java.util.Comparator.comparing(ArenaSpawnPoint::name, String.CASE_INSENSITIVE_ORDER)).toList();
+            MenuHolder holder = new MenuHolder(Screen.SPAWN_ASSIGN_POINTS, arenaId, team);
+            Inventory inventory = inventory(holder, "Spawnpunkte • " + team);
+            var assigned = SpawnAssignments.assignedNames(arena, team);
+            inventory.setItem(4, item(Material.COMPASS, "§eSpawnpunkte für " + team,
+                    "§aGrün = zugewiesen", "§7Klicke einen Spawnpunkt zum Umschalten.",
+                    "§7Mehrere Spawnpunkte werden zufällig verteilt."));
+            int slot = 10;
+            for (ArenaSpawnPoint point : points) {
+                if (slot > 43) break;
+                boolean selected = assigned.contains(point.name());
+                holder.entries.put(slot, point.name());
+                inventory.setItem(slot++, item(selected ? Material.LIME_DYE : Material.GRAY_DYE,
+                        (selected ? "§a" : "§7") + point.name(),
+                        String.format(Locale.ROOT, "§7X %.1f • Y %.1f • Z %.1f", point.x(), point.y(), point.z()),
+                        selected ? "§eKlicken zum Entfernen" : "§eKlicken zum Zuweisen"));
+            }
+            inventory.setItem(45, item(Material.ARROW, "§eZur Team-Auswahl"));
+            inventory.setItem(49, item(Material.SUNFLOWER, "§eAktualisieren"));
+            inventory.setItem(53, item(Material.BARRIER, "§cSchließen"));
+            player.openInventory(inventory);
+        } catch (SQLException exception) { player.sendMessage("§cSpawnpunkte konnten nicht geladen werden."); }
+    }
+
+    private void toggleSpawnAssignment(Player player, String arenaId, String team, String spawnName) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            boolean assigned = !SpawnAssignments.assignedNames(arena, team).contains(spawnName);
+            plugin.getArenaService().save(SpawnAssignments.assign(arena, team, spawnName, assigned));
+            openSpawnAssignmentPoints(player, arenaId, team);
+        } catch (SQLException | IllegalArgumentException exception) {
+            player.sendMessage("§cSpawn-Zuweisung konnte nicht gespeichert werden: " + exception.getMessage());
         }
     }
 
@@ -1549,6 +1618,17 @@ public final class ArenaManagementMenu implements Listener {
             if (slot == 53) { player.closeInventory(); return; }
             String spawnName = holder.spawnActions.get(slot);
             if (spawnName != null) { setSpawn(player, holder.arenaId, spawnName); return; }
+        } else if (holder.screen == Screen.SPAWN_ASSIGN_TEAMS) {
+            if (slot == 45) { openDetails(player, holder.arenaId); return; }
+            if (slot == 53) { player.closeInventory(); return; }
+            String team = holder.entries.get(slot);
+            if (team != null) { openSpawnAssignmentPoints(player, holder.arenaId, team); return; }
+        } else if (holder.screen == Screen.SPAWN_ASSIGN_POINTS) {
+            if (slot == 45) { openSpawnAssignmentTeams(player, holder.arenaId); return; }
+            if (slot == 49) { openSpawnAssignmentPoints(player, holder.arenaId, holder.secondaryId); return; }
+            if (slot == 53) { player.closeInventory(); return; }
+            String spawnName = holder.entries.get(slot);
+            if (spawnName != null) { toggleSpawnAssignment(player, holder.arenaId, holder.secondaryId, spawnName); return; }
         } else if (holder.screen == Screen.MODE_SETUP) {
             if (slot == 45) { openSetup(player, holder.arenaId); return; }
             if (slot == 31) { openTeamSetup(player, holder.arenaId); return; }
@@ -1606,6 +1686,7 @@ public final class ArenaManagementMenu implements Listener {
             if (slot == 24) { cycleRandomLootChance(player, holder.arenaId); return; }
             if (slot == 25) { toggleRandomLoot(player, holder.arenaId); return; }
             if (slot == 26) { cycleRandomLootDistance(player, holder.arenaId); return; }
+            if (slot == 17) { openSpawnAssignmentTeams(player, holder.arenaId); return; }
             if (slot == 18) { openRandomLootPool(player, holder.arenaId, 0); return; }
             if (slot == 19) { openRoundFeatures(player, holder.arenaId); return; }
             if (slot == 27) { openTeamLoadouts(player, holder.arenaId); return; }
@@ -2003,6 +2084,44 @@ public final class ArenaManagementMenu implements Listener {
         }
     }
 
+    private void openBedrockSpawnAssignmentTeams(Player player, String arenaId) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            List<String> teams = SpawnAssignments.TEAMS;
+            List<String> labels = List.of("Assassinen", "Hitmen", "Überlebende", "Juggernaut", "Jäger", "Infizierte");
+            List<String> buttons = new java.util.ArrayList<>();
+            for (int i = 0; i < teams.size(); i++) buttons.add(labels.get(i) + " • "
+                    + SpawnAssignments.assignedNames(arena, teams.get(i)).size() + " Spawn(s)");
+            buttons.add("Zurück");
+            plugin.getBedrockMenuService().show(player, "ManHunt • Spawn-Zuweisung",
+                    "Wähle ein Team. Danach kannst du beliebige Spawnpunkte zuweisen.", buttons, selected -> {
+                        if (selected >= 0 && selected < teams.size()) openBedrockSpawnAssignmentPoints(player, arenaId, teams.get(selected));
+                        else openBedrockDetails(player, arenaId);
+                    });
+        } catch (SQLException exception) { player.sendMessage("§cTeams konnten nicht geladen werden."); }
+    }
+
+    private void openBedrockSpawnAssignmentPoints(Player player, String arenaId, String team) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            List<ArenaSpawnPoint> points = arena.spawnPoints().values().stream()
+                    .filter(point -> !point.name().equalsIgnoreCase("default") && !point.name().equalsIgnoreCase("extraction"))
+                    .sorted(java.util.Comparator.comparing(ArenaSpawnPoint::name, String.CASE_INSENSITIVE_ORDER)).toList();
+            var assigned = SpawnAssignments.assignedNames(arena, team);
+            List<String> buttons = points.stream().map(point -> (assigned.contains(point.name()) ? "✓ " : "✗ ")
+                    + point.name()).collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+            buttons.add("Zurück zur Team-Auswahl");
+            plugin.getBedrockMenuService().show(player, "Spawnpunkte • " + team,
+                    "✓ = zugewiesen. Tippe einen Punkt an, um die Zuweisung umzuschalten. Mehrere Punkte werden zufällig verteilt.", buttons,
+                    selected -> {
+                        if (selected >= 0 && selected < points.size()) {
+                            toggleSpawnAssignment(player, arenaId, team, points.get(selected).name());
+                            openBedrockSpawnAssignmentPoints(player, arenaId, team);
+                        } else openBedrockSpawnAssignmentTeams(player, arenaId);
+                    });
+        } catch (SQLException exception) { player.sendMessage("§cSpawnpunkte konnten nicht geladen werden."); }
+    }
+
     private void openBedrockTeamLoadouts(Player player, String arenaId) {
         String[] keys = {"assassins", "hitmen", "survivors", "juggernaut", "hunters", "infected"};
         List<String> buttons = java.util.Arrays.stream(keys).map(k -> k + " • Startinventar bearbeiten").toList();
@@ -2129,7 +2248,7 @@ public final class ArenaManagementMenu implements Listener {
         return stack;
     }
 
-    private enum Screen { ARENAS, TEMPLATES, TEMPLATE_DETAILS, SETUP, TEAM_SETUP, MODE_SETUP, MODE_SETTINGS, REVIEW, DETAILS, ROUND_FEATURES, RANDOM_LOOT_POOL, LOADOUT_TEAMS, LOADOUT_EDITOR, CONFIRM }
+    private enum Screen { ARENAS, TEMPLATES, TEMPLATE_DETAILS, SETUP, TEAM_SETUP, SPAWN_ASSIGN_TEAMS, SPAWN_ASSIGN_POINTS, MODE_SETUP, MODE_SETTINGS, REVIEW, DETAILS, ROUND_FEATURES, RANDOM_LOOT_POOL, LOADOUT_TEAMS, LOADOUT_EDITOR, CONFIRM }
     private enum InputAction { RENAME, CHANGE_TEMPLATE, DUPLICATE }
     private record PendingInput(String arenaId, InputAction action) { }
 
