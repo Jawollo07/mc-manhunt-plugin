@@ -7,6 +7,7 @@ import de.jawollo07.manhunt.teams.Team;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -17,6 +18,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -26,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -39,6 +42,8 @@ public final class ArenaRoundFeatures implements Listener {
     private final ManHuntPlugin plugin;
     private final GameManager gameManager;
     private final Map<UUID, Long> trackerCooldowns = new HashMap<>();
+    private final Set<UUID> trackerInventoryFullNotified = new HashSet<>();
+    private final NamespacedKey trackerKey;
     private UUID activeGameId;
     private long lastRandomEventSecond;
     private boolean borderTransitionStarted;
@@ -46,6 +51,7 @@ public final class ArenaRoundFeatures implements Listener {
     public ArenaRoundFeatures(ManHuntPlugin plugin, GameManager gameManager) {
         this.plugin = plugin;
         this.gameManager = gameManager;
+        this.trackerKey = new NamespacedKey(plugin, "player_tracker");
     }
 
     public void start() {
@@ -57,6 +63,7 @@ public final class ArenaRoundFeatures implements Listener {
         if (game == null || !game.isRunning() || game.getMapInstance().isEmpty()) {
             activeGameId = null;
             trackerCooldowns.clear();
+            trackerInventoryFullNotified.clear();
             borderTransitionStarted = false;
             return;
         }
@@ -64,15 +71,17 @@ public final class ArenaRoundFeatures implements Listener {
             activeGameId = game.getId();
             lastRandomEventSecond = 0L;
             borderTransitionStarted = false;
-            if (game.getArena().modeBooleanSetting("general", "tracking_enabled", false)) {
-                giveTrackers(game);
-            }
+            trackerCooldowns.clear();
+            trackerInventoryFullNotified.clear();
             initializeBorder(game);
         }
 
         long elapsed = game.getStartedAt()
                 .map(start -> Math.max(0L, java.time.Duration.between(start, java.time.Instant.now()).getSeconds()))
                 .orElse(0L);
+        if (game.getArena().modeBooleanSetting("general", "tracking_enabled", false)) {
+            maintainTrackersAndCompass(game);
+        }
         updateShrinkingBorder(game, elapsed);
         triggerRandomEvent(game, elapsed);
     }
@@ -178,25 +187,55 @@ public final class ArenaRoundFeatures implements Listener {
         };
     }
 
-    private void giveTrackers(Game game) {
+    /**
+     * Reissues a tracker to late joiners/reconnecting players and keeps its compass
+     * target synchronized with the moving opponent. A full inventory is retried
+     * without dropping a fresh compass every tick.
+     */
+    private void maintainTrackersAndCompass(Game game) {
+        int range = clamp(game.getArena().modeIntSetting("general", "tracking_range", 128), 8, 2048);
         for (GamePlayer participant : game.getPlayers()) {
             if (participant.getStatus() != PlayerStatus.PLAYING) continue;
             Player player = Bukkit.getPlayer(participant.getUniqueId());
             if (player == null || !player.isOnline()) continue;
-            boolean alreadyHasTracker = java.util.Arrays.stream(player.getInventory().getContents())
-                    .filter(item -> item != null && item.getType() == Material.COMPASS)
-                    .anyMatch(this::isTracker);
-            if (alreadyHasTracker) continue;
-            ItemStack tracker = new ItemStack(Material.COMPASS);
-            ItemMeta meta = tracker.getItemMeta();
-            if (meta != null) {
-                meta.setDisplayName(TRACKER_NAME);
-                meta.setLore(List.of(ChatColor.GRAY + "Rechtsklick: Nächsten Gegner orten"));
-                tracker.setItemMeta(meta);
+            if (!hasTracker(player)) {
+                ItemStack tracker = createTracker();
+                Map<Integer, ItemStack> leftovers = player.getInventory().addItem(tracker);
+                if (!leftovers.isEmpty()) {
+                    if (trackerInventoryFullNotified.add(player.getUniqueId())) {
+                        player.sendMessage("§eDein Tracker konnte nicht ausgegeben werden: Dein Inventar ist voll. Schaffe einen freien Platz.");
+                    }
+                    continue;
+                }
+                trackerInventoryFullNotified.remove(player.getUniqueId());
+                player.sendMessage("§6Du hast einen Spieler-Tracker erhalten.");
             }
-            player.getInventory().addItem(tracker).values().forEach(leftover ->
-                    player.getWorld().dropItemNaturally(player.getLocation(), leftover));
+            Player target = findNearestOpponent(game, player, range);
+            if (target != null) {
+                player.setCompassTarget(target.getLocation());
+            } else {
+                // Do not leave the compass pointing at a stale position after a target
+                // disconnects, dies, changes dimension, or moves outside the configured range.
+                player.setCompassTarget(player.getLocation());
+            }
         }
+    }
+
+    private ItemStack createTracker() {
+        ItemStack tracker = new ItemStack(Material.COMPASS);
+        ItemMeta meta = tracker.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(TRACKER_NAME);
+            meta.setLore(List.of(ChatColor.GRAY + "Rechtsklick: Gegner-Tracker aktualisieren"));
+            meta.getPersistentDataContainer().set(trackerKey, PersistentDataType.BYTE, (byte) 1);
+            tracker.setItemMeta(meta);
+        }
+        return tracker;
+    }
+
+    private boolean hasTracker(Player player) {
+        return java.util.Arrays.stream(player.getInventory().getContents())
+                .anyMatch(item -> item != null && item.getType() == Material.COMPASS && isTracker(item));
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -208,7 +247,8 @@ public final class ArenaRoundFeatures implements Listener {
         Game game = gameManager.getActiveGame().orElse(null);
         if (game == null || !game.isRunning()
                 || !game.getArena().modeBooleanSetting("general", "tracking_enabled", false)
-                || game.getPlayer(event.getPlayer().getUniqueId()).isEmpty()) return;
+                || game.getPlayer(event.getPlayer().getUniqueId())
+                        .filter(participant -> participant.getStatus() == PlayerStatus.PLAYING).isEmpty()) return;
         event.setCancelled(true);
         Player hunter = event.getPlayer();
         long now = System.currentTimeMillis();
@@ -234,12 +274,16 @@ public final class ArenaRoundFeatures implements Listener {
     private Player findNearestOpponent(Game game, Player hunter, int range) {
         UUID assignedTarget = game.getMode().getTrackingTarget(hunter.getUniqueId()).orElse(null);
         if (assignedTarget != null) {
+            // Modes with a personal target (especially Assassin) must never silently
+            // track an unrelated opponent when that assigned target is unavailable.
+            if (assignedTarget.equals(hunter.getUniqueId())) return null;
             Player target = Bukkit.getPlayer(assignedTarget);
-            if (target != null && target.isOnline() && target.getWorld().equals(hunter.getWorld())
-                    && game.getPlayer(assignedTarget).filter(p -> p.getStatus() == PlayerStatus.PLAYING).isPresent()
-                    && hunter.getLocation().distanceSquared(target.getLocation()) <= (double) range * range) {
-                return target;
+            if (target == null || !target.isOnline() || !target.getWorld().equals(hunter.getWorld())
+                    || game.getPlayer(assignedTarget).filter(p -> p.getStatus() == PlayerStatus.PLAYING).isEmpty()
+                    || hunter.getLocation().distanceSquared(target.getLocation()) > (double) range * range) {
+                return null;
             }
+            return target;
         }
         Team ownTeam = game.getTeamManager().getTeamOf(hunter.getUniqueId()).orElse(null);
         String ownRole = game.getRoleManager().getRoleId(hunter.getUniqueId()).orElse("");
@@ -252,10 +296,8 @@ public final class ArenaRoundFeatures implements Listener {
             if (candidate == null || !candidate.isOnline() || !candidate.getWorld().equals(hunter.getWorld())) continue;
             Team otherTeam = game.getTeamManager().getTeamOf(candidate.getUniqueId()).orElse(null);
             if (ownTeam != null && otherTeam != null && ownTeam.getId().equals(otherTeam.getId())) continue;
-            if (ownTeam == null && otherTeam == null) {
-                String otherRole = game.getRoleManager().getRoleId(candidate.getUniqueId()).orElse("");
-                if (!ownRole.isBlank() && ownRole.equalsIgnoreCase(otherRole)) continue;
-            }
+            String otherRole = game.getRoleManager().getRoleId(candidate.getUniqueId()).orElse("");
+            if (!ownRole.isBlank() && ownRole.equalsIgnoreCase(otherRole)) continue;
             double distance = hunter.getLocation().distanceSquared(candidate.getLocation());
             if (distance <= bestDistance) {
                 bestDistance = distance;
@@ -266,10 +308,13 @@ public final class ArenaRoundFeatures implements Listener {
     }
 
     private boolean isTracker(ItemStack item) {
-        if (!item.hasItemMeta()) return false;
+        if (item == null || item.getType() != Material.COMPASS || !item.hasItemMeta()) return false;
         ItemMeta meta = item.getItemMeta();
-        return meta != null && meta.hasDisplayName()
-                && TRACKER_NAME.equals(meta.getDisplayName());
+        if (meta == null) return false;
+        // Persistent data is authoritative; display-name fallback keeps existing
+        // trackers from already-running rounds/configurations compatible.
+        return meta.getPersistentDataContainer().has(trackerKey, PersistentDataType.BYTE)
+                || (meta.hasDisplayName() && TRACKER_NAME.equals(meta.getDisplayName()));
     }
 
     private void broadcast(Game game, String message) {
