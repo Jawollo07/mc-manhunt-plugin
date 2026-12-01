@@ -636,17 +636,41 @@ public final class BuiltinGameModes {
 
         @Override public void onPlayerDeath(Game game, GamePlayer victim, UUID killerId) {
             if (victim.isEliminated()) return;
-            boolean wasInfected = infected.getMembers().contains(victim.getUniqueId());
-            if (wasInfected) {
+
+            UUID victimId = victim.getUniqueId();
+            boolean wasInfected = infected.getMembers().contains(victimId);
+            String killerRole = killerId == null ? "" :
+                    game.getRoleManager().getRoleId(killerId).orElse("");
+            boolean killedByInfected = killerId != null && !killerId.equals(victimId)
+                    && "infected".equalsIgnoreCase(killerRole);
+            boolean killedBySurvivor = killerId != null && !killerId.equals(victimId)
+                    && "survivor".equalsIgnoreCase(killerRole);
+
+            if (!wasInfected && killedByInfected) {
+                // Only an actual kill by an infected player spreads the infection.
+                // Environmental deaths (fall damage, lava, drowning, etc.) leave
+                // the player on the survivor team and they respawn at its spawn.
+                game.getTeamManager().assignPlayer(victimId, infected.getId());
+                game.getRoleManager().assign(victimId, "infected", infected.getId());
+                victim.setStatus(PlayerStatus.PLAYING);
+                Player player = Bukkit.getPlayer(victimId);
+                if (player != null) {
+                    player.sendMessage("§2Du wurdest von einem Infizierten angesteckt! Nach dem Respawn jagst du die Überlebenden.");
+                    apply(player, PotionEffectType.SPEED, 20 * 20, 0);
+                }
+            } else if (wasInfected && killedBySurvivor) {
+                // Survivors can fight back and eliminate an infected player.
                 eliminate(game, victim);
             } else {
-                game.getTeamManager().assignPlayer(victim.getUniqueId(), infected.getId());
-                game.getRoleManager().assign(victim.getUniqueId(), "infected", infected.getId());
+                // A death without a valid opposing-player kill is not a conversion
+                // or elimination. Keep the current role and let the normal arena
+                // respawn send the player back to their team's spawn.
                 victim.setStatus(PlayerStatus.PLAYING);
-                Player player = Bukkit.getPlayer(victim.getUniqueId());
+                Player player = Bukkit.getPlayer(victimId);
                 if (player != null) {
-                    player.sendMessage("§2Du bist jetzt infiziert! Nach dem Respawn jagst du die Überlebenden.");
-                    apply(player, PotionEffectType.SPEED, 20 * 20, 0);
+                    player.sendMessage(wasInfected
+                            ? "§2Du bist weiterhin infiziert. §7Achte auf deine Umgebung!"
+                            : "§bDu bist weiterhin Überlebender. §7Umwelttode infizieren dich nicht.");
                 }
             }
             checkTeams(game);
