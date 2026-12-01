@@ -692,6 +692,49 @@ public final class ArenaManagementMenu implements Listener {
         }
     }
 
+    private void openLoadoutCopyMenu(Player player, String arenaId, String targetTeam) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            MenuHolder holder = new MenuHolder(Screen.LOADOUT_COPY, arenaId, targetTeam);
+            Inventory inventory = inventory(holder, "Loadout kopieren • " + targetTeam);
+            String[] teams = {"assassins", "hitmen", "survivors", "juggernaut", "hunters", "infected"};
+            int slot = 10;
+            for (String sourceTeam : teams) {
+                if (sourceTeam.equals(targetTeam)) continue;
+                String encoded = arena.modeSetting("loadouts", sourceTeam, "");
+                boolean configured = !encoded.isBlank();
+                holder.entries.put(slot, sourceTeam);
+                inventory.setItem(slot++, item(Material.CHEST,
+                        (configured ? "§a" : "§7") + sourceTeam,
+                        configured ? "§7Vorhandenes Loadout kopieren" : "§7Standard / nicht eingerichtet",
+                        "§eKlicken zum Übernehmen"));
+            }
+            inventory.setItem(22, item(Material.ARROW, "§eZurück zum Editor"));
+            player.openInventory(inventory);
+        } catch (SQLException exception) {
+            player.sendMessage("§cLoadouts konnten nicht geladen werden: " + exception.getMessage());
+        }
+    }
+
+    private void copyTeamLoadout(Player player, String arenaId, String sourceTeam, String targetTeam) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            String encoded = arena.modeSetting("loadouts", sourceTeam, "");
+            if (encoded.isBlank()) {
+                player.sendMessage("§cDas ausgewählte Team besitzt kein eigenes Startinventar.");
+                openLoadoutCopyMenu(player, arenaId, targetTeam);
+                return;
+            }
+            // Validate the serialized payload before copying it to another team.
+            StartInventoryData.decode(encoded);
+            plugin.getArenaService().save(arena.withModeSetting("loadouts", targetTeam, encoded));
+            player.sendMessage("§aStartinventar von " + sourceTeam + " nach " + targetTeam + " kopiert.");
+            openLoadoutEditor(player, arenaId, targetTeam);
+        } catch (SQLException | IOException | IllegalArgumentException exception) {
+            player.sendMessage("§cLoadout konnte nicht kopiert werden: " + exception.getMessage());
+        }
+    }
+
     private void openLoadoutEditor(Player player, String arenaId, String teamKey) {
         try {
             Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
@@ -723,6 +766,9 @@ public final class ArenaManagementMenu implements Listener {
                     "§7Entfernt das Item in der Schildhand."));
             inventory.setItem(45, item(Material.LIME_CONCRETE, "§aStartinventar speichern",
                     "§7Speichert Items, Rüstung und Offhand."));
+            inventory.setItem(46, item(Material.CHEST, "§bVon anderem Team kopieren",
+                    "§7Übernimmt ein bereits eingerichtetes",
+                    "§7Startinventar eines anderen Teams."));
             inventory.setItem(47, item(Material.BARRIER, "§cStartinventar zurücksetzen",
                     "§7Entfernt die Team-Konfiguration."));
             inventory.setItem(49, item(Material.ARROW, "§eZurück zur Team-Auswahl"));
@@ -1573,6 +1619,7 @@ public final class ArenaManagementMenu implements Listener {
             else if (editorSlot == 43) clearLoadoutSection(holder, 36, 39);
             else if (editorSlot == 44) clearLoadoutSection(holder, 40, 40);
             else if (editorSlot == 45) saveLoadout(editor, holder, false);
+            else if (editorSlot == 46) openLoadoutCopyMenu(editor, holder.arenaId, holder.secondaryId);
             else if (editorSlot == 47) saveLoadout(editor, holder, true);
             else if (editorSlot == 49) openTeamLoadouts(editor, holder.arenaId);
             else if (editorSlot == 53) editor.closeInventory();
@@ -1787,6 +1834,10 @@ public final class ArenaManagementMenu implements Listener {
             if (slot == 53) { player.closeInventory(); return; }
             String teamKey = holder.entries.get(slot);
             if (teamKey != null) { openLoadoutEditor(player, holder.arenaId, teamKey); return; }
+        } else if (holder.screen == Screen.LOADOUT_COPY) {
+            if (slot == 22) { openLoadoutEditor(player, holder.arenaId, holder.secondaryId); return; }
+            String sourceTeam = holder.entries.get(slot);
+            if (sourceTeam != null) copyTeamLoadout(player, holder.arenaId, sourceTeam, holder.secondaryId);
         } else if (holder.screen == Screen.CONFIRM) {
             if (slot == 11) deleteConfirmed(player, holder);
             else if (slot == 15) {
@@ -2286,7 +2337,7 @@ public final class ArenaManagementMenu implements Listener {
         return stack;
     }
 
-    private enum Screen { ARENAS, TEMPLATES, TEMPLATE_DETAILS, SETUP, TEAM_SETUP, SPAWN_ASSIGN_TEAMS, SPAWN_ASSIGN_POINTS, MODE_SETUP, MODE_SETTINGS, REVIEW, DETAILS, ROUND_FEATURES, RANDOM_LOOT_POOL, LOADOUT_TEAMS, LOADOUT_EDITOR, CONFIRM }
+    private enum Screen { ARENAS, TEMPLATES, TEMPLATE_DETAILS, SETUP, TEAM_SETUP, SPAWN_ASSIGN_TEAMS, SPAWN_ASSIGN_POINTS, LOADOUT_COPY, MODE_SETUP, MODE_SETTINGS, REVIEW, DETAILS, ROUND_FEATURES, RANDOM_LOOT_POOL, LOADOUT_TEAMS, LOADOUT_EDITOR, CONFIRM }
     private enum InputAction { RENAME, CHANGE_TEMPLATE, DUPLICATE }
     private record PendingInput(String arenaId, InputAction action) { }
 
