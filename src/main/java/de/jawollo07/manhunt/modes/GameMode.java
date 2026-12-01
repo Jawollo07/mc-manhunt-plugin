@@ -22,6 +22,9 @@ public interface GameMode {
     default void onStart(Game game) {}
     default void onEnd(Game game) {}
 
+    /** Called one tick after an active participant respawns inside the round. */
+    default void onPlayerRespawn(Game game, de.jawollo07.manhunt.game.GamePlayer player) {}
+
     /** Called after a participant has joined the game roster. */
     default void onPlayerJoin(Game game, de.jawollo07.manhunt.game.GamePlayer player) {}
 
