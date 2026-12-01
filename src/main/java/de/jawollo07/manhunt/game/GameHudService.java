@@ -58,6 +58,7 @@ public final class GameHudService {
             if (player == null || !player.isOnline()) continue;
             Scoreboard board = activeBoards.computeIfAbsent(player.getUniqueId(), ignored -> createBoard(player));
             if (player.getScoreboard() != board) player.setScoreboard(board);
+            updateNameTags(game, board);
             List<String> playerLines = buildLines(game, participant);
             Objective objective = board.getObjective("manhunt");
             if (objective == null) continue;
@@ -77,6 +78,74 @@ public final class GameHudService {
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         player.setScoreboard(board);
         return board;
+    }
+
+    /**
+     * Adds visible team/role prefixes to overhead names and the player list.
+     * Each participant has a private scoreboard, so this does not overwrite
+     * scoreboard teams owned by other plugins.
+     */
+    private void updateNameTags(Game game, Scoreboard board) {
+        for (org.bukkit.scoreboard.Team existing : new ArrayList<>(board.getTeams())) {
+            if (existing.getName().startsWith("mh_")) existing.unregister();
+        }
+
+        String mode = game.getMode().getId().toLowerCase(java.util.Locale.ROOT);
+        if (!List.of("assassin", "hitman", "juggernaut", "infection").contains(mode)) return;
+
+        for (GamePlayer participant : game.getPlayers()) {
+            Player target = Bukkit.getPlayer(participant.getUniqueId());
+            if (target == null || !target.isOnline()) continue;
+
+            String role = game.getRoleManager().getRoleId(participant.getUniqueId()).orElse("");
+            String key;
+            String label;
+            ChatColor color;
+            switch (mode) {
+                case "assassin" -> {
+                    key = "assassin";
+                    label = "Assassine";
+                    color = ChatColor.GOLD;
+                }
+                case "hitman" -> {
+                    boolean hitman = role.equalsIgnoreCase("hitman");
+                    key = hitman ? "hitman" : "survivor";
+                    label = hitman ? "Hitman" : "Überlebender";
+                    color = hitman ? ChatColor.RED : ChatColor.GREEN;
+                }
+                case "juggernaut" -> {
+                    boolean boss = role.equalsIgnoreCase("juggernaut");
+                    key = boss ? "juggernaut" : "hunter";
+                    label = boss ? "Juggernaut" : "Jäger";
+                    color = boss ? ChatColor.DARK_RED : ChatColor.AQUA;
+                }
+                case "infection" -> {
+                    boolean infected = role.equalsIgnoreCase("infected");
+                    key = infected ? "infected" : "survivor";
+                    label = infected ? "Infiziert" : "Überlebender";
+                    color = infected ? ChatColor.DARK_GREEN : ChatColor.GREEN;
+                }
+                default -> {
+                    continue;
+                }
+            }
+
+            if (participant.getStatus() == PlayerStatus.ELIMINATED
+                    || participant.getStatus() == PlayerStatus.SPECTATING) {
+                key = "spectator";
+                label = "Ausgeschieden";
+                color = ChatColor.GRAY;
+            }
+
+            String teamName = "mh_" + key;
+            org.bukkit.scoreboard.Team displayTeam = board.getTeam(teamName);
+            if (displayTeam == null) displayTeam = board.registerNewTeam(teamName);
+            displayTeam.setPrefix(color + "[" + label + "] ");
+            displayTeam.setColor(color);
+            displayTeam.setOption(org.bukkit.scoreboard.Team.Option.NAME_TAG_VISIBILITY,
+                    org.bukkit.scoreboard.Team.OptionStatus.ALWAYS);
+            displayTeam.addEntry(target.getName());
+        }
     }
 
     private List<String> buildLines(Game game, GamePlayer participant) {
