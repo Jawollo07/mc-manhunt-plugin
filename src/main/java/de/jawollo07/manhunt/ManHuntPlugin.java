@@ -108,7 +108,7 @@ public final class ManHuntPlugin extends JavaPlugin {
         );
 
         getServer().getPluginManager().registerEvents(
-                new de.jawollo07.manhunt.player.PlayerRespawnListener(gameManager, gameLifecycleService),
+                new de.jawollo07.manhunt.player.PlayerRespawnListener(this, gameManager, gameLifecycleService),
                 this
         );
 
