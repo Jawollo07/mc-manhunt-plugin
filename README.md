@@ -14,7 +14,7 @@ Ein modulares Minecraft-Manhunt-Minispiel-Plugin für Paper. Es bietet vier Spie
 - Admin-GUI zur Modus- und Arena-Auswahl, Spielerverwaltung und Steuerung der Runde.
 - Geführtes Arena-Setup mit Kartenvorlagen, Spawnpunkten, optionalen 3D-Arena-Grenzen (zwei Eckpunkte) und Abschlussprüfung.
 - Frei konfigurierbare Rundenfunktionen pro Arena: schrumpfende WorldBorder, zufällige Effekt-Events mit eigenem Event-Pool und Gegner-Tracking per Kompass.
-- Mehrere Spawnpunkte pro Team; die Zuordnung kann zufällig verteilt werden.
+- Frei benennbare Arena-Spawnpunkte und flexible Team-Zuweisung: Ein Spawnpunkt kann mehreren Teams zugeordnet werden und jedes Team kann mehrere Spawnpunkte nutzen; die Auswahl erfolgt zufällig.
 - Modusbezogene Arena-Einstellungen, zum Beispiel Zeitlimit, Teamgrößen und Fähigkeiten.
 - Eigene Startinventare pro Team und Arena – inklusive Items, Rüstung und Schildhand, direkt über die Ingame-GUI.
 - Konfigurierbarer Random-Loot-Pool pro Arena: verfügbare Items in der GUI ein- und ausschalten, mit eigener Loot-Chance und Mindestabstand.
