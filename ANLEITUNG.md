@@ -273,7 +273,7 @@ Beispiel:
 - **Zielverteilung:** kreisförmig oder zufällig.
 - **Zeitlimit:** Arena-Wert oder globales Server-Zeitlimit.
 
-Jeder Spieler bekommt ein geheimes Ziel. Wenn ein Spieler eliminiert wird, übernimmt sein erfolgreicher Angreifer dessen Ziel. Spieler, deren Ziel ausscheidet, erhalten ein neues Ziel.
+Jeder Spieler bekommt ein geheimes Ziel. Nur wenn du genau dein zugewiesenes Ziel eliminierst, übernimmst du dessen Ziel. Ein anderer Kill zählt nicht als erfüllter Auftrag; dein bisheriges Ziel bleibt bestehen. Spieler, deren Ziel anderweitig ausscheidet, erhalten ein neues Ziel.
 
 ### Hitman
 
