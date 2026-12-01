@@ -711,7 +711,7 @@ public final class ArenaManagementMenu implements Listener {
             for (ItemStack stack : inventory.getContents()) {
                 if (stack != null && !stack.getType().isAir()) itemCount++;
             }
-            inventory.setItem(41, item(Material.COPY, "§bAktuelles Inventar übernehmen",
+            inventory.setItem(41, item(Material.CHEST, "§bAktuelles Inventar übernehmen",
                     "§7Kopiert dein Inventar beim Öffnen",
                     "§7des Editors in dieses Team-Loadout.",
                     "§7Belegte Slots: §f" + itemCount));
