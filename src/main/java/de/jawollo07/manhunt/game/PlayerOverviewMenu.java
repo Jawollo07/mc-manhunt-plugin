@@ -1,6 +1,7 @@
 package de.jawollo07.manhunt.game;
 
 import de.jawollo07.manhunt.ManHuntPlugin;
+import de.jawollo07.manhunt.ui.InventoryUi;
 import de.jawollo07.manhunt.player.PlayerStatus;
 import de.jawollo07.manhunt.teams.Team;
 import org.bukkit.Bukkit;
@@ -75,10 +76,7 @@ public final class PlayerOverviewMenu implements Listener {
 
     private void render(Game game, Inventory inventory) {
         inventory.clear();
-        ItemStack filler = item(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
-        for (int slot = 0; slot < SIZE; slot++) {
-            if (slot < 9 || slot > 44) inventory.setItem(slot, filler);
-        }
+        InventoryUi.frame(inventory);
 
         long active = game.getPlayers().stream().filter(GamePlayer::isActiveForRound).count();
         long eliminated = game.getPlayers().stream().filter(GamePlayer::isEliminated).count();
