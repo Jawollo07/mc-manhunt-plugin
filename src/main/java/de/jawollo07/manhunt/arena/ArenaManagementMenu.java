@@ -2226,6 +2226,7 @@ public final class ArenaManagementMenu implements Listener {
             Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
             boolean configured = !arena.modeSetting("loadouts", teamKey, "").isBlank();
             List<String> buttons = List.of("Mein aktuelles Inventar als Startinventar speichern",
+                    "Startinventar von anderem Team kopieren",
                     "Startinventar zurücksetzen", "Zur Team-Auswahl");
             plugin.getBedrockMenuService().show(player, "Startinventar • " + teamKey,
                     "Aktueller Status: " + (configured ? "individuell eingerichtet" : "Standard")
@@ -2243,6 +2244,8 @@ public final class ArenaManagementMenu implements Listener {
                             }
                             openBedrockTeamLoadouts(player, arenaId);
                         } else if (selected == 1) {
+                            openBedrockLoadoutCopy(player, arenaId, teamKey);
+                        } else if (selected == 2) {
                             try {
                                 Arena current = plugin.getArenaService().find(arenaId).orElseThrow();
                                 plugin.getArenaService().save(current.withModeSetting("loadouts", teamKey, ""));
@@ -2255,6 +2258,45 @@ public final class ArenaManagementMenu implements Listener {
                     });
         } catch (SQLException exception) {
             player.sendMessage("§cStartinventar konnte nicht geladen werden.");
+        }
+    }
+
+    private void openBedrockLoadoutCopy(Player player, String arenaId, String targetTeam) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            String[] keys = {"assassins", "hitmen", "survivors", "juggernaut", "hunters", "infected"};
+            List<String> sources = new java.util.ArrayList<>();
+            List<String> buttons = new java.util.ArrayList<>();
+            for (String source : keys) {
+                if (source.equals(targetTeam)) continue;
+                if (arena.modeSetting("loadouts", source, "").isBlank()) continue;
+                sources.add(source);
+                buttons.add(source + " • übernehmen");
+            }
+            buttons.add("Zurück");
+            plugin.getBedrockMenuService().show(player, "Startinventar kopieren",
+                    sources.isEmpty() ? "Kein anderes Team hat ein gespeichertes Startinventar."
+                            : "Wähle das Team, dessen Startinventar übernommen werden soll.", buttons, selected -> {
+                        if (selected >= 0 && selected < sources.size()) {
+                            copyBedrockTeamLoadout(player, arenaId, sources.get(selected), targetTeam);
+                        } else openBedrockLoadoutTeam(player, arenaId, targetTeam);
+                    });
+        } catch (SQLException exception) {
+            player.sendMessage("§cTeam-Startinventare konnten nicht geladen werden.");
+        }
+    }
+
+    private void copyBedrockTeamLoadout(Player player, String arenaId, String sourceTeam, String targetTeam) {
+        try {
+            Arena arena = plugin.getArenaService().find(arenaId).orElseThrow();
+            String encoded = arena.modeSetting("loadouts", sourceTeam, "");
+            StartInventoryData.decode(encoded);
+            plugin.getArenaService().save(arena.withModeSetting("loadouts", targetTeam, encoded));
+            player.sendMessage("§aStartinventar von " + sourceTeam + " nach " + targetTeam + " kopiert.");
+            openBedrockTeamLoadouts(player, arenaId);
+        } catch (SQLException | IOException | IllegalArgumentException exception) {
+            player.sendMessage("§cStartinventar konnte nicht kopiert werden: " + exception.getMessage());
+            openBedrockLoadoutTeam(player, arenaId, targetTeam);
         }
     }
 
