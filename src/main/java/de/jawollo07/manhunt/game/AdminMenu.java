@@ -311,6 +311,7 @@ public final class AdminMenu implements Listener {
         if (modes.isEmpty()) inventory.setItem(22, item(Material.BARRIER, "§cKeine Spielmodi registriert"));
         inventory.setItem(45, item(Material.MAP, "§aArenen verwalten", "§7Kartenvorlagen und Spawnpunkte"));
         inventory.setItem(49, item(Material.BARRIER, "§cSchließen"));
+        InventoryUi.frame(inventory);
         player.openInventory(inventory);
     }
 
@@ -356,6 +357,7 @@ public final class AdminMenu implements Listener {
         }
         inventory.setItem(45, item(Material.ARROW, "§eZurück zur Modusauswahl"));
         inventory.setItem(49, item(Material.BARRIER, "§cSchließen"));
+        InventoryUi.frame(inventory);
         player.openInventory(inventory);
     }
 
@@ -382,6 +384,7 @@ public final class AdminMenu implements Listener {
                 "§7Spielerlimit: §f" + holder.maxPlayers,
                 "§7Zufällige Teams: " + (holder.randomTeams ? "§aJa" : "§cNein")));
         inventory.setItem(26, item(Material.BARRIER, "§cSchließen"));
+        InventoryUi.frame(inventory);
         player.openInventory(inventory);
     }
 
@@ -633,6 +636,7 @@ public final class AdminMenu implements Listener {
                     "§eKlicken für Aktionen"));
         }
         inventory.setItem(49, item(Material.ARROW, "§eZurück"));
+        InventoryUi.frame(inventory);
         player.openInventory(inventory);
     }
 
@@ -658,6 +662,7 @@ public final class AdminMenu implements Listener {
         }
         inventory.setItem(22, item(Material.ARROW, "§eZurück zur Spielerliste"));
         inventory.setItem(26, item(Material.BARRIER, "§cSchließen"));
+        InventoryUi.frame(inventory);
         player.openInventory(inventory);
     }
 
@@ -684,6 +689,7 @@ public final class AdminMenu implements Listener {
                     "§eKlicken zum Wechseln"));
         }
         inventory.setItem(49, item(Material.ARROW, "§eZurück", "§7Zur Rundenverwaltung"));
+        InventoryUi.frame(inventory);
         player.openInventory(inventory);
     }
 
