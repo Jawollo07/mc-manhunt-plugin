@@ -59,6 +59,8 @@ public final class AdminMenu implements Listener {
             if (game.getState() == GameState.WAITING || game.getState() == GameState.LOBBY) {
                 buttons.add("Countdown starten"); actions.add("start");
                 buttons.add("Teams verwalten"); actions.add("teams");
+                buttons.add("Spieler verwalten"); actions.add("manageplayers");
+                buttons.add("Spieler verwalten"); actions.add("manageplayers");
             } else if (game.getState() == GameState.COUNTDOWN) {
                 buttons.add("Countdown abbrechen"); actions.add("cancel");
                 buttons.add("Teams verwalten"); actions.add("teams");
@@ -78,11 +80,12 @@ public final class AdminMenu implements Listener {
                     case "stop" -> Bukkit.dispatchCommand(player, "manhunt game stop Admin-Steuerung");
                     case "reset" -> Bukkit.dispatchCommand(player, "manhunt game reset");
                     case "teams" -> openBedrockTeams(player);
+                    case "manageplayers" -> openBedrockPlayers(player);
                     case "players" -> plugin.getPlayerOverviewMenu().open(player);
                     case "arenas" -> plugin.getArenaManagementMenu().open(player);
                     case "refresh" -> { }
                 }
-                if (player.isOnline() && !List.of("teams", "players", "arenas").contains(actions.get(selected))) openBedrock(player);
+                if (player.isOnline() && !List.of("teams", "manageplayers", "players", "arenas").contains(actions.get(selected))) openBedrock(player);
             });
             return;
         }
@@ -134,6 +137,70 @@ public final class AdminMenu implements Listener {
                         + "\\nDie Teamverteilung erfolgt automatisch.", buttons, selected -> {
                     if (selected >= 0 && selected < limits.size()) {
                         createGame(player, modeId, arena.id(), limits.get(selected), true);
+                    }
+                });
+    }
+
+    private void openBedrockPlayers(Player player) {
+        Game game = plugin.getGameManager().getActiveGame().orElse(null);
+        if (game == null) { openBedrock(player); return; }
+        List<GamePlayer> participants = new ArrayList<>(game.getPlayers());
+        List<String> buttons = participants.stream().map(participant -> {
+            String name = Bukkit.getOfflinePlayer(participant.getUniqueId()).getName();
+            Player online = Bukkit.getPlayer(participant.getUniqueId());
+            return (name == null ? participant.getUniqueId().toString().substring(0, 8) : name)
+                    + " • " + (online == null ? "offline" : "online")
+                    + " • " + participant.getStatus()
+                    + (game.isReady(participant.getUniqueId()) ? " • bereit" : "");
+        }).toList();
+        if (buttons.isEmpty()) buttons = List.of("Keine Spieler in der Runde");
+        List<String> choices = buttons;
+        plugin.getBedrockMenuService().show(player, "ManHunt • Spieler verwalten",
+                "Wähle einen Teilnehmer für administrative Aktionen.", choices, selected -> {
+                    if (selected >= 0 && selected < participants.size()) {
+                        openBedrockPlayerActions(player, participants.get(selected).getUniqueId());
+                    } else openBedrock(player);
+                });
+    }
+
+    private void openBedrockPlayerActions(Player admin, UUID targetId) {
+        Game game = plugin.getGameManager().getActiveGame().orElse(null);
+        if (game == null || !game.hasPlayer(targetId)) { openBedrockPlayers(admin); return; }
+        String name = Bukkit.getOfflinePlayer(targetId).getName();
+        if (name == null) name = targetId.toString().substring(0, 8);
+        List<String> buttons = new ArrayList<>();
+        List<String> actions = new ArrayList<>();
+        boolean lobby = game.getState() == GameState.WAITING || game.getState() == GameState.LOBBY
+                || game.getState() == GameState.COUNTDOWN;
+        if (lobby) {
+            buttons.add(game.isReady(targetId) ? "Bereitschaft zurücknehmen" : "Als bereit markieren");
+            actions.add("ready");
+            buttons.add("Aus Lobby entfernen");
+            actions.add("kick");
+        }
+        buttons.add("Spielerübersicht öffnen");
+        actions.add("overview");
+        buttons.add("Zurück");
+        actions.add("back");
+        plugin.getBedrockMenuService().show(admin, "ManHunt • " + name,
+                "Status: " + game.getPlayer(targetId).map(p -> p.getStatus().name()).orElse("unbekannt")
+                        + "\\nRollen-ID: " + game.getRoleManager().getRoleId(targetId).orElse("noch nicht zugewiesen"),
+                buttons, selected -> {
+                    if (selected < 0 || selected >= actions.size()) return;
+                    switch (actions.get(selected)) {
+                        case "ready" -> {
+                            if (game.isReady(targetId)) game.toggleReady(targetId);
+                            else game.toggleReady(targetId);
+                            admin.sendMessage("§aBereitschaft aktualisiert.");
+                            openBedrockPlayerActions(admin, targetId);
+                        }
+                        case "kick" -> {
+                            String playerName = Bukkit.getOfflinePlayer(targetId).getName();
+                            if (playerName != null) Bukkit.dispatchCommand(admin, "manhunt game kick " + playerName);
+                            openBedrockPlayers(admin);
+                        }
+                        case "overview" -> plugin.getPlayerOverviewMenu().open(admin);
+                        case "back" -> openBedrockPlayers(admin);
                     }
                 });
     }
@@ -194,6 +261,8 @@ public final class AdminMenu implements Listener {
             inventory.setItem(slot++, item(Material.PLAYER_HEAD, "§a" + (name == null ? participant.getUniqueId().toString().substring(0, 8) : name),
                     "§7Status: §f" + participant.getStatus()));
         }
+        inventory.setItem(25, item(Material.PLAYER_HEAD, "§bSpieler verwalten",
+                "§7Spielerstatus, Bereitschaft und Lobby-Entfernung."));
         inventory.setItem(24, item(Material.MAP, "§aArenen verwalten",
                 "§7Arenen, Vorlagen und Spawnpunkte bearbeiten."));
         if (game.getState() == GameState.WAITING || game.getState() == GameState.LOBBY
@@ -376,6 +445,35 @@ public final class AdminMenu implements Listener {
             plugin.getArenaManagementMenu().open(player);
             return;
         }
+        if (holder.screen == Screen.OVERVIEW && slot == 25) {
+            openPlayerManagement(player);
+            return;
+        }
+        if (holder.screen == Screen.PLAYER_MANAGEMENT) {
+            if (slot == 49) { openOverview(player); return; }
+            String id = holder.entries.get(slot);
+            if (id != null) openPlayerActions(player, UUID.fromString(id));
+            return;
+        }
+        if (holder.screen == Screen.PLAYER_ACTIONS) {
+            Game active = plugin.getGameManager().getActiveGame().orElse(null);
+            UUID targetId = UUID.fromString(holder.arenaId);
+            if (active == null || !active.hasPlayer(targetId)) { openPlayerManagement(player); return; }
+            boolean lobby = active.getState() == GameState.WAITING || active.getState() == GameState.LOBBY
+                    || active.getState() == GameState.COUNTDOWN;
+            if (slot == 22) { openPlayerManagement(player); return; }
+            if (slot == 11 && lobby) {
+                active.toggleReady(targetId);
+                openPlayerActions(player, targetId);
+                return;
+            }
+            if (slot == 15 && lobby) {
+                String targetName = Bukkit.getOfflinePlayer(targetId).getName();
+                if (targetName != null) Bukkit.dispatchCommand(player, "manhunt game kick " + targetName);
+                openPlayerManagement(player);
+                return;
+            }
+        }
         if (holder.screen == Screen.OVERVIEW && slot == 26) {
             openTeamAssignments(player);
             return;
@@ -500,6 +598,57 @@ public final class AdminMenu implements Listener {
         return stack;
     }
 
+    private void openPlayerManagement(Player player) {
+        Game game = plugin.getGameManager().getActiveGame().orElse(null);
+        if (game == null) { openOverview(player); return; }
+        MenuHolder holder = new MenuHolder(Screen.PLAYER_MANAGEMENT, null, null, 0);
+        Inventory inventory = Bukkit.createInventory(holder, SIZE, Component.text("ManHunt • Spieler verwalten"));
+        holder.inventory = inventory;
+        inventory.setItem(4, item(Material.PLAYER_HEAD, "§bTeilnehmer",
+                "§7Spieler auswählen, um Bereitschaft oder Lobby-Status zu verwalten."));
+        int slot = 10;
+        for (GamePlayer participant : game.getPlayers()) {
+            if (slot > 43) break;
+            UUID id = participant.getUniqueId();
+            Player online = Bukkit.getPlayer(id);
+            String name = Bukkit.getOfflinePlayer(id).getName();
+            if (name == null) name = id.toString().substring(0, 8);
+            holder.entries.put(slot, id.toString());
+            inventory.setItem(slot++, item(Material.PLAYER_HEAD, (online == null ? "§7" : "§a") + name,
+                    "§7Verbindung: " + (online == null ? "§cOffline" : "§aOnline"),
+                    "§7Status: §f" + participant.getStatus(),
+                    "§7Bereit: " + (game.isReady(id) ? "§aJa" : "§cNein"),
+                    "§eKlicken für Aktionen"));
+        }
+        inventory.setItem(49, item(Material.ARROW, "§eZurück"));
+        player.openInventory(inventory);
+    }
+
+    private void openPlayerActions(Player player, UUID targetId) {
+        Game game = plugin.getGameManager().getActiveGame().orElse(null);
+        if (game == null || !game.hasPlayer(targetId)) { openPlayerManagement(player); return; }
+        String name = Bukkit.getOfflinePlayer(targetId).getName();
+        if (name == null) name = targetId.toString().substring(0, 8);
+        boolean lobby = game.getState() == GameState.WAITING || game.getState() == GameState.LOBBY
+                || game.getState() == GameState.COUNTDOWN;
+        MenuHolder holder = new MenuHolder(Screen.PLAYER_ACTIONS, null, targetId.toString(), 0);
+        Inventory inventory = Bukkit.createInventory(holder, 27, Component.text("ManHunt • " + name));
+        holder.inventory = inventory;
+        inventory.setItem(4, item(Material.PLAYER_HEAD, "§e" + name,
+                "§7Status: §f" + game.getPlayer(targetId).map(p -> p.getStatus().name()).orElse("unbekannt"),
+                "§7Rolle: §f" + game.getRoleManager().getRoleId(targetId).orElse("noch nicht zugewiesen"),
+                "§7Bereit: " + (game.isReady(targetId) ? "§aJa" : "§cNein")));
+        if (lobby) {
+            inventory.setItem(11, item(game.isReady(targetId) ? Material.RED_DYE : Material.LIME_DYE,
+                    game.isReady(targetId) ? "§cBereitschaft zurücknehmen" : "§aAls bereit markieren"));
+            inventory.setItem(15, item(Material.BARRIER, "§cAus Lobby entfernen",
+                    "§7Stellt den ursprünglichen Spielerzustand wieder her."));
+        }
+        inventory.setItem(22, item(Material.ARROW, "§eZurück zur Spielerliste"));
+        inventory.setItem(26, item(Material.BARRIER, "§cSchließen"));
+        player.openInventory(inventory);
+    }
+
     private void openTeamAssignments(Player player) {
         Game game = plugin.getGameManager().getActiveGame().orElse(null);
         if (game == null) { openModes(player); return; }
@@ -554,7 +703,7 @@ public final class AdminMenu implements Listener {
         };
     }
 
-    private enum Screen { OVERVIEW, MODES, ARENAS, SETTINGS, TEAM_ASSIGNMENTS }
+    private enum Screen { OVERVIEW, MODES, ARENAS, SETTINGS, TEAM_ASSIGNMENTS, PLAYER_MANAGEMENT, PLAYER_ACTIONS }
 
     private static final class MenuHolder implements InventoryHolder {
         private final Screen screen;
