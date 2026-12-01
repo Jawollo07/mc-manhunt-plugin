@@ -1,6 +1,7 @@
 package de.jawollo07.manhunt.game;
 
 import de.jawollo07.manhunt.ManHuntPlugin;
+import de.jawollo07.manhunt.ui.InventoryUi;
 import de.jawollo07.manhunt.modes.GameModeFactory;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -119,6 +120,7 @@ public final class LobbyMenu implements Listener {
 
     private void render(Player viewer, Inventory inventory) {
         inventory.clear();
+        InventoryUi.frame(inventory);
         Game game = plugin.getGameManager().getActiveGame().orElse(null);
         if (game == null) {
             inventory.setItem(4, item(Material.BOOK, "§eKeine aktive Runde",
