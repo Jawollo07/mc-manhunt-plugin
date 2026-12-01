@@ -1818,7 +1818,10 @@ public final class ArenaManagementMenu implements Listener {
         UUID playerId = event.getPlayer().getUniqueId();
         editingReturnLocations.remove(playerId);
         setupArenaIds.remove(playerId);
-        loadoutEditorBackups.remove(playerId);
+        // If a player disconnects while the editor is open, restore the inventory
+        // snapshot before discarding it so temporary menu edits cannot leak into
+        // their real inventory.
+        restoreLoadoutEditorBackup(event.getPlayer());
         String templateId = editingTemplateIds.remove(playerId);
         if (templateId == null) return;
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
