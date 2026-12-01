@@ -47,7 +47,7 @@ public final class BedrockMenuService {
 
     private String clean(String value, int maxLength) {
         String clean = value == null ? "" : value.replaceAll("§[0-9a-fk-or]", "")
-                .replace("\r", "").trim();
+                .replace("\\n", "\n").replace("\r", "").trim();
         return clean.length() <= maxLength ? clean : clean.substring(0, maxLength - 1) + "…";
     }
 }
