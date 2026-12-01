@@ -37,12 +37,20 @@ public final class PlayerDeathListener implements Listener {
         lifecycle.playerDied(victim.getUniqueId(), killer == null ? null : killer.getUniqueId());
         String currentRole = game.getRoleManager().getRoleId(victim.getUniqueId()).orElse("");
         boolean converted = !previousRole.equals("infected") && currentRole.equals("infected");
-        String message = converted
-                ? "☣ " + victim.getName() + " wurde infiziert!"
-                : "☠ " + victim.getName() + " ist ausgeschieden.";
-        if (killer != null) message += " (Eliminiert von " + killer.getName() + ")";
+        GamePlayer participant = game.getPlayer(victim.getUniqueId()).orElse(null);
+        boolean remainsInRound = participant != null && participant.getStatus() == PlayerStatus.PLAYING;
+        String message;
+        if (converted) {
+            message = "☣ " + victim.getName() + " wurde von einem Infizierten angesteckt!";
+        } else if (remainsInRound) {
+            String roleLabel = currentRole.equalsIgnoreCase("infected") ? "Infizierter" : "Überlebender";
+            message = "☠ " + victim.getName() + " ist gestorben und bleibt " + roleLabel + ".";
+        } else {
+            message = "☠ " + victim.getName() + " ist ausgeschieden.";
+        }
+        if (killer != null) message += " (Killer: " + killer.getName() + ")";
         event.deathMessage(Component.text(message));
-        if (!converted && victim.isOnline()) {
+        if (!converted && !remainsInRound && victim.isOnline()) {
             victim.sendMessage("§7Du bist ausgeschieden. §eDu kannst als Spectator mit Rechtsklick auf einen Spieler wechseln.");
         }
     }
