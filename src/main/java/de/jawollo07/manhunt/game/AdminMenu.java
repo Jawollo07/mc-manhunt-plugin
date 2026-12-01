@@ -1,6 +1,7 @@
 package de.jawollo07.manhunt.game;
 
 import de.jawollo07.manhunt.ManHuntPlugin;
+import de.jawollo07.manhunt.ui.InventoryUi;
 import de.jawollo07.manhunt.arena.Arena;
 import de.jawollo07.manhunt.arena.ArenaValidation;
 import de.jawollo07.manhunt.modes.GameModeFactory;
@@ -291,6 +292,7 @@ public final class AdminMenu implements Listener {
         } else {
             inventory.setItem(22, item(Material.BARRIER, "§cSchließen"));
         }
+        InventoryUi.frame(inventory);
         player.openInventory(inventory);
     }
 
