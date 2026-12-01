@@ -152,7 +152,15 @@ Für jedes Team kannst du ein eigenes Startinventar festlegen. Wähle das Team a
 - Slots 37–40: Rüstung (Schuhe, Hose, Brustplatte, Helm)
 - Schildhand: zusätzlicher Slot für Offhand-Items
 
-Du kannst Items aus deinem eigenen Inventar in die freien Plätze ziehen oder zurücknehmen. Mit **Startinventar speichern** wird die Zusammenstellung für dieses Team und diese Arena gespeichert. **Startinventar zurücksetzen** entfernt die eigene Konfiguration für das Team.
+Du kannst Items aus deinem eigenen Inventar in die freien Plätze ziehen oder zurücknehmen. Die Editor-Steuerung bietet zusätzlich:
+
+- **Aktuelles Inventar übernehmen:** Kopiert dein Inventar, deine Rüstung und die Offhand in das Loadout. Dein echtes Inventar wird nach dem Schließen des Editors wiederhergestellt.
+- **Alle Items leeren / Rüstung leeren / Offhand leeren:** Leert nur den jeweils ausgewählten Bereich.
+- **Von anderem Team kopieren:** Übernimmt ein bereits gespeichertes Team-Loadout als Ausgangspunkt.
+- **Startinventar speichern:** Speichert die aktuelle Zusammenstellung für dieses Team und diese Arena.
+- **Startinventar zurücksetzen:** Entfernt die eigene Konfiguration für das Team.
+
+Die Verwaltung funktioniert auch mit Bedrock über Geyser/Floodgate: Dort kannst du dein aktuelles Inventar speichern, ein anderes Team-Loadout kopieren oder die Konfiguration zurücksetzen.
 
 Verfügbare Teams sind Assassinen, Hitmen, Überlebende, Juggernaut, Jäger und Infizierte. Nicht verwendete Teams können leer bleiben. Beim Rundenstart erhalten Spieler die gespeicherte Zusammenstellung ihres zugewiesenen Teams. Modus-Fähigkeiten wie die Juggernaut-Fähigkeiten werden zusätzlich hinzugefügt.
 
