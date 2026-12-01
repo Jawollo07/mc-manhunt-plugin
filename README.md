@@ -29,7 +29,7 @@ Ein modulares Minecraft-Manhunt-Minispiel-Plugin für Paper. Es bietet vier Spie
 | Modus | Kurzbeschreibung |
 |---|---|
 | Assassin Manhunt | Jeder Spieler erhält ein geheimes Ziel. Wer sein Ziel eliminiert, übernimmt dessen Ziel. |
-| Hitman | Ein oder mehrere Hitmen jagen die Überlebenden. Diese gewinnen durch Evakuierung oder wenn sie das Zeitlimit überstehen. |
+| Hitman | Ein oder mehrere Hitmen jagen die Überlebenden. Jeder Überlebende kann einzeln entkommen; die übrigen spielen weiter. Alle Entkommenen und noch lebenden Überlebenden gewinnen bei Ablauf der Zeit. |
 | Juggernaut | Ein stark ausgerüsteter Juggernaut kämpft gegen alle übrigen Spieler als Jäger. |
 | Infection | Infizierte jagen Überlebende. Ausgeschiedene Überlebende wechseln ins Infizierten-Team. |
 
