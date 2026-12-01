@@ -219,7 +219,7 @@ public final class ArenaCommand implements CommandExecutor, TabCompleter {
 
     private void spawn(CommandSender sender, String[] args) throws SQLException {
         if (args.length < 3) {
-            sender.sendMessage("§cVerwendung: /manhunt arena spawn <set|list|tp|remove|clear> <Arena> [Team] [Nummer]");
+            sender.sendMessage("§cVerwendung: /manhunt arena spawn <set|list|tp|remove|clear|create> <Arena> [Team|Name] [Nummer]");
             return;
         }
         String action = args[2].toLowerCase(Locale.ROOT);
@@ -239,7 +239,24 @@ public final class ArenaCommand implements CommandExecutor, TabCompleter {
             if (!found) sender.sendMessage("§7Noch keine Team-Spawnpunkte gesetzt.");
             return;
         }
-        requireArgs(args, 5, "Verwendung: /manhunt arena spawn <set|tp|remove|clear> <Arena> <Team> [Nummer]");
+        if (action.equals("create")) {
+            requireArgs(args, 5, "Verwendung: /manhunt arena spawn create <Arena> <Name>");
+            if (!(sender instanceof Player player)) throw new IllegalArgumentException("Dieser Befehl kann nur ingame ausgeführt werden.");
+            Arena arena = requireArena(args[3]);
+            if (!plugin.getMapManager().isTemplateWorld(player.getWorld(), arena.worldName())) {
+                throw new IllegalArgumentException("Du musst dich in der Vorlagenwelt " + arena.worldName()
+                        + " befinden. Nutze /manhunt arena edit " + arena.worldName() + ".");
+            }
+            String name = Arena.normalizeSpawnKey("spawn:" + args[4]);
+            if (arena.spawnPoints().containsKey(name)) throw new IllegalArgumentException("Dieser Spawnpunkt existiert bereits.");
+            Location location = player.getLocation();
+            ArenaSpawnPoint point = new ArenaSpawnPoint(name, location.getX(), location.getY(), location.getZ(),
+                    location.getYaw(), location.getPitch());
+            plugin.getArenaService().save(arena.withSpawnPoint(point));
+            sender.sendMessage("§aFreier Spawnpunkt §e" + name + " §awurde gespeichert. Weise ihm jetzt Teams in der Arena-GUI zu.");
+            return;
+        }
+        requireArgs(args, 5, "Verwendung: /manhunt arena spawn <set|tp|remove|clear|create> <Arena> <Team> [Nummer]");
         Arena arena = requireArena(args[3]);
         String team = normalizeTeam(args[4]);
         if (action.equals("set")) {
@@ -419,7 +436,7 @@ public final class ArenaCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/" + label + " arena delete <id>");
         sender.sendMessage("§e/" + label + " arena info <id>");
         sender.sendMessage("§e/" + label + " arena setspawn <id> <default|team:name>");
-        sender.sendMessage("§e/" + label + " arena spawn set <arena> <team> §7(Nummer automatisch)");
+        sender.sendMessage("§e/" + label + " arena spawn set <arena> <team> §7(Nummer automatisch)");\n        sender.sendMessage("§e/" + label + " arena spawn create <arena> <name> §7(freier Spawnpunkt)");
         sender.sendMessage("§e/" + label + " arena spawn list <arena>");
         sender.sendMessage("§e/" + label + " arena spawn tp|remove <arena> <team> <nummer>");
         sender.sendMessage("§e/" + label + " arena spawn clear <arena> <team>");
