@@ -385,6 +385,8 @@ Jeder Spieler hat eine Stimme und kann sie ändern. Bei Gleichstand entscheidet 
 /manhunt game start
 ```
 
+Mit `/manhunt game force-start` setzt der Administrator alle aktuell anwesenden Lobby-Spieler auf bereit und startet den Countdown. Die Mindestspielerzahl wird weiterhin geprüft; offline Spieler werden nicht automatisch als anwesend gezählt.
+
 Countdown abbrechen:
 
 ```
@@ -400,7 +402,8 @@ Nützliche Befehle und Menüs:
 | `/manhunt menu` | Lobby- bzw. Rundenübersicht |
 | `/manhunt players` | Spielerübersicht mit Team/Rolle und Verbindungsstatus |
 | `/manhunt game status` | Status der aktiven Runde |
-| `/manhunt admin` | Admin-Übersicht mit Stoppen und Reset |
+| `/manhunt admin` | Admin-Übersicht mit Stoppen, Reset, Start erzwingen und Spieleraktionen |
+| `/manhunt game kick <spieler>` | Spieler vor Rundenbeginn aus der Lobby entfernen (Admin) |
 
 Während des Spiels zeigt das HUD die wichtigsten Informationen wie Modus, Zeit, Ziel bzw. Teamaufgabe. Bei Hitman kann die Entfernung zum Evakuierungspunkt angezeigt werden. Assassin-Spieler sehen ihr aktuelles Ziel in der Actionbar.
 
@@ -424,7 +427,7 @@ Oder die Runde zurücksetzen:
 /manhunt game reset
 ```
 
-Die Admin-GUI bietet dieselben Aktionen. Ein Reset sollte nur genutzt werden, wenn die Runde beendet bzw. die Arena freigegeben werden soll.
+Die Admin-GUI bietet dieselben Aktionen. Unter **Spieler verwalten** kann ein Administrator den Online-Status und die Bereitschaft jedes Teilnehmers prüfen, Spieler gezielt bereit setzen oder die Bereitschaft zurücknehmen und Teilnehmer vor Rundenbeginn aus der Lobby entfernen. Beim Entfernen wird der gespeicherte Spielerzustand wiederhergestellt. Die Spielerverwaltung ist auch über die nativen Bedrock-Formulare verfügbar. Ein Reset sollte nur genutzt werden, wenn die Runde beendet bzw. die Arena freigegeben werden soll.
 
 ### Rematch
 
