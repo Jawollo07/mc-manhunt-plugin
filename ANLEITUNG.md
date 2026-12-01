@@ -85,7 +85,22 @@ Aktiviere nur Modi, für die du die benötigten Spawnpunkte einrichten möchtest
 
 Der Assistent zeigt die Teams an, die von den freigegebenen Modi benötigt werden. Stelle dich jeweils an die gewünschte Position und klicke auf das passende Team. Jeder Klick fügt einen weiteren Spawnpunkt an deiner aktuellen Position hinzu.
 
-Mehrere Spawnpunkte pro Team sind möglich. Das Spiel kann Spieler bei der Zuweisung zufällig auf diese Punkte verteilen.
+Mehrere Spawnpunkte pro Team sind möglich. Das Spiel verteilt Spieler zufällig auf die dem Team zugewiesenen Punkte.
+
+#### Spawnpunkte frei anlegen und Teams zuweisen
+
+Du kannst Spawnpunkte unabhängig von Teams anlegen und danach beliebig zuweisen:
+
+1. Betrete die Kartenvorlage mit `/manhunt arena edit <Vorlage>`.
+2. Stelle dich an die gewünschte Position und lege einen benannten Punkt an:
+   `/manhunt arena spawn create <Arena> <Name>`
+   Beispiel: `/manhunt arena spawn create forest north` speichert `spawn:north`.
+3. Öffne die Arena-Details und wähle **Team-Spawnpunkte zuweisen**.
+4. Wähle ein Team und schalte die gewünschten Spawnpunkte ein oder aus.
+
+Ein Spawnpunkt kann mehreren Teams zugewiesen werden. Ein Team kann mehrere Spawnpunkte besitzen; bei Rundenstart wird zufällig einer davon gewählt. Die Zuweisung funktioniert sowohl über das Java-Inventarmenü als auch über die nativen Bedrock-Formulare.
+
+Bestehende Spawnpunkte im Format `team:<team>:<nummer>` bleiben kompatibel und gelten zunächst weiterhin als diesem Team zugewiesen. Sobald du die Zuweisung eines Teams bearbeitest, wird dessen neue Auswahl explizit gespeichert.
 
 Benötigte Teams:
 
