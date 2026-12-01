@@ -53,6 +53,8 @@ public final class GameCommand implements CommandExecutor, TabCompleter {
                 case "accept" -> acceptInvite(sender);
                 case "vote" -> vote(sender, args);
                 case "start" -> start(sender);
+                case "force-start" -> forceStart(sender);
+                case "kick" -> kick(sender, args);
                 case "cancel" -> cancelCountdown(sender);
                 case "status", "lobby" -> status(sender);
                 case "stop" -> stop(sender, args);
@@ -157,6 +159,60 @@ public final class GameCommand implements CommandExecutor, TabCompleter {
         if (!readinessSatisfied(game)) throw new IllegalStateException("Noch nicht alle Spieler sind bereit.");
 
         beginCountdown(game);
+    }
+
+    private void forceStart(CommandSender sender) {
+        requireAdmin(sender);
+        Game game = requireGame();
+        if (game.getState() != GameState.WAITING && game.getState() != GameState.LOBBY) {
+            throw new IllegalStateException("Erzwungener Start ist nur in der Lobby möglich.");
+        }
+        int online = onlinePlayerCount(game);
+        if (online < game.getSettings().minPlayers()) {
+            throw new IllegalStateException("Zu wenige Spieler online: " + online + "/"
+                    + game.getSettings().minPlayers() + ". Das Mindestlimit bleibt auch beim erzwungenen Start aktiv.");
+        }
+        for (GamePlayer participant : game.getPlayers()) {
+            Player player = Bukkit.getPlayer(participant.getUniqueId());
+            if (player != null && player.isOnline() && !game.isReady(participant.getUniqueId())) {
+                game.toggleReady(participant.getUniqueId());
+            }
+        }
+        Bukkit.broadcastMessage("§e[ManHunt] Der Administrator hat alle anwesenden Spieler bereit gesetzt.");
+        start(sender);
+    }
+
+    private void kick(CommandSender sender, String[] args) {
+        requireAdmin(sender);
+        requireArgs(args, 3, "Verwendung: /manhunt game kick <spieler>");
+        Game game = requireGame();
+        if (game.getState() != GameState.WAITING && game.getState() != GameState.LOBBY
+                && game.getState() != GameState.COUNTDOWN) {
+            throw new IllegalStateException("Spieler können nur vor Rundenbeginn aus der Lobby entfernt werden.");
+        }
+        Player target = Bukkit.getPlayerExact(args[2]);
+        GamePlayer participant = game.getPlayers().stream()
+                .filter(candidate -> {
+                    String name = Bukkit.getOfflinePlayer(candidate.getUniqueId()).getName();
+                    return name != null && name.equalsIgnoreCase(args[2]);
+                }).findFirst().orElseThrow(() ->
+                        new IllegalArgumentException("Dieser Spieler ist nicht Teil der Lobby."));
+        if (target != null && plugin.getPlayerSnapshotService().hasSnapshot(target.getUniqueId())) {
+            plugin.getPlayerSnapshotService().restore(target);
+        }
+        game.removePlayer(participant.getUniqueId());
+        if (game.getState() == GameState.COUNTDOWN
+                && onlinePlayerCount(game) < game.getSettings().minPlayers()) {
+            cancelCountdownTask();
+            plugin.getGameManager().transition(GameState.LOBBY);
+            Bukkit.broadcastMessage("§c[ManHunt] Zu wenige Spieler – der Countdown wurde pausiert.");
+        }
+        String displayName = target != null ? target.getName()
+                : Bukkit.getOfflinePlayer(participant.getUniqueId()).getName();
+        Bukkit.broadcastMessage("§e[ManHunt] " + (displayName == null ? args[2] : displayName)
+                + " wurde vom Administrator aus der Lobby entfernt.");
+        if (target != null) target.sendMessage("§cDu wurdest von einem Administrator aus der ManHunt-Lobby entfernt.");
+        broadcastLobbyStatus(game);
     }
 
     private void cancelCountdown(CommandSender sender) {
@@ -574,6 +630,8 @@ public final class GameCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/" + label + " game accept §7(Einladung annehmen)");
         sender.sendMessage("§e/" + label + " game vote <arena> §7(Arena-Abstimmung)");
         sender.sendMessage("§e/" + label + " game start §7(Admin)");
+        sender.sendMessage("§e/" + label + " game force-start §7(Admin, setzt anwesende Spieler bereit)");
+        sender.sendMessage("§e/" + label + " game kick <spieler> §7(Admin, nur Lobby)");
         sender.sendMessage("§e/" + label + " game cancel §7(Countdown abbrechen, Admin)");
         sender.sendMessage("§e/" + label + " game status");
         sender.sendMessage("§e/" + label + " game lobby");
