@@ -436,7 +436,8 @@ public final class ArenaCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§e/" + label + " arena delete <id>");
         sender.sendMessage("§e/" + label + " arena info <id>");
         sender.sendMessage("§e/" + label + " arena setspawn <id> <default|team:name>");
-        sender.sendMessage("§e/" + label + " arena spawn set <arena> <team> §7(Nummer automatisch)");\n        sender.sendMessage("§e/" + label + " arena spawn create <arena> <name> §7(freier Spawnpunkt)");
+        sender.sendMessage("§e/" + label + " arena spawn set <arena> <team> §7(Nummer automatisch)");
+        sender.sendMessage("§e/" + label + " arena spawn create <arena> <name> §7(freier Spawnpunkt)");
         sender.sendMessage("§e/" + label + " arena spawn list <arena>");
         sender.sendMessage("§e/" + label + " arena spawn tp|remove <arena> <team> <nummer>");
         sender.sendMessage("§e/" + label + " arena spawn clear <arena> <team>");
