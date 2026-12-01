@@ -55,9 +55,8 @@ public record ArenaValidation(List<String> errors, List<String> warnings) {
 
     private static boolean hasSpawnPoint(Arena arena, String key) {
         if (key.startsWith("team:")) {
-            return arena.spawnPoints().keySet().stream().anyMatch(existing ->
-                    existing.equalsIgnoreCase(key)
-                            || existing.toLowerCase(java.util.Locale.ROOT).startsWith(key.toLowerCase(java.util.Locale.ROOT) + ":"));
+            String team = key.substring("team:".length());
+            return !SpawnAssignments.assignedPoints(arena, team).isEmpty();
         }
         return arena.spawnPoint(key).isPresent();
     }
