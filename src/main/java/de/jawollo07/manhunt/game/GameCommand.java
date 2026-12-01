@@ -190,9 +190,17 @@ public final class GameCommand implements CommandExecutor, TabCompleter {
                 && game.getState() != GameState.COUNTDOWN) {
             throw new IllegalStateException("Spieler können nur vor Rundenbeginn aus der Lobby entfernt werden.");
         }
-        Player target = Bukkit.getPlayerExact(args[2]);
+        UUID requestedId = null;
+        try {
+            requestedId = UUID.fromString(args[2]);
+        } catch (IllegalArgumentException ignored) {
+            // Player names are also accepted for convenient in-game use.
+        }
+        final UUID lookupId = requestedId;
+        Player target = lookupId == null ? Bukkit.getPlayerExact(args[2]) : Bukkit.getPlayer(lookupId);
         GamePlayer participant = game.getPlayers().stream()
                 .filter(candidate -> {
+                    if (lookupId != null) return candidate.getUniqueId().equals(lookupId);
                     String name = Bukkit.getOfflinePlayer(candidate.getUniqueId()).getName();
                     return name != null && name.equalsIgnoreCase(args[2]);
                 }).findFirst().orElseThrow(() ->
