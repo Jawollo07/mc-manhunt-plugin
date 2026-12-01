@@ -282,7 +282,7 @@ Jeder Spieler bekommt ein geheimes Ziel. Nur wenn du genau dein zugewiesenes Zie
 - **Evakuierungsradius:** 2, 4, 6, 8 oder 12 Blöcke.
 - **Zeitlimit:** Arena-Wert oder globales Server-Zeitlimit.
 
-Hitmen gewinnen, wenn alle Überlebenden ausgeschieden sind. Überlebende gewinnen, wenn sie den Evakuierungspunkt erreichen oder das Zeitlimit überstehen. Ist die Evakuierung deaktiviert, entfällt dieser Fluchtweg.
+Überlebende können einzeln den Evakuierungspunkt erreichen. Wer dort ankommt, ist sicher, wird Zuschauer und zählt weiterhin zu den Gewinnern. Die Runde läuft für die übrigen Spieler weiter: Hitmen müssen alle noch aktiven Überlebenden ausschalten; entkommen bereits einzelne Spieler, gewinnen diese auch dann, wenn die Hitmen später die restlichen Überlebenden erwischen. Läuft das Zeitlimit ab, gewinnen alle entkommenen und noch aktiven Überlebenden. Ist die Evakuierung deaktiviert, entfällt dieser Fluchtweg.
 
 ### Juggernaut
 
