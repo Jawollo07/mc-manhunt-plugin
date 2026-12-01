@@ -302,24 +302,30 @@ public final class BuiltinGameModes {
 
         @Override public void onPlayerDeath(Game game, GamePlayer victim, UUID killerId) {
             if (victim.isEliminated()) return;
-            UUID inheritedTarget = targets.remove(victim.getUniqueId());
+            UUID victimId = victim.getUniqueId();
+            UUID inheritedTarget = targets.remove(victimId);
+            boolean validKiller = killerId != null && !killerId.equals(victimId)
+                    && game.getPlayer(killerId).filter(p -> p.getStatus() == PlayerStatus.PLAYING).isPresent();
+            boolean completedContract = validKiller && victimId.equals(targets.get(killerId));
             eliminate(game, victim);
 
             List<UUID> orphanedHunters = targets.entrySet().stream()
-                    .filter(entry -> entry.getValue().equals(victim.getUniqueId()))
+                    .filter(entry -> entry.getValue().equals(victimId))
                     .map(Map.Entry::getKey).toList();
             orphanedHunters.forEach(targets::remove);
 
-            boolean validKiller = killerId != null && !killerId.equals(victim.getUniqueId())
-                    && game.getPlayer(killerId).filter(p -> p.getStatus() == PlayerStatus.PLAYING).isPresent();
-            if (validKiller) {
-                game.getRoleManager().assign(killerId, "assassin");
-                setTarget(game, killerId, inheritedTarget, "§aNeues Ziel");
+            if (completedContract) {
+                setTarget(game, killerId, inheritedTarget, "§aAuftrag erfüllt! Neues Ziel");
+                Player killer = Bukkit.getPlayer(killerId);
+                if (killer != null) killer.sendMessage("§6Gute Jagd! §7Du hast dein zugewiesenes Ziel eliminiert.");
+            } else if (validKiller) {
+                Player killer = Bukkit.getPlayer(killerId);
+                if (killer != null) killer.sendMessage("§eDas war nicht dein Ziel. §7Dein Auftrag bleibt bestehen.");
             }
 
             for (UUID orphanedHunter : orphanedHunters) {
-                if (validKiller && orphanedHunter.equals(killerId)) continue;
-                setTarget(game, orphanedHunter, validKiller ? null : inheritedTarget,
+                if (completedContract && orphanedHunter.equals(killerId)) continue;
+                setTarget(game, orphanedHunter, null,
                         "§eDein bisheriges Ziel ist ausgeschieden. Neues Ziel");
             }
 
@@ -408,6 +414,7 @@ public final class BuiltinGameModes {
     private static final class Hitman extends BaseMode {
         private Team hitmen;
         private Team survivors;
+        private final java.util.Set<UUID> escaped = new java.util.HashSet<>();
         Hitman(ManHuntPlugin plugin) { super(plugin); }
         @Override public String getId() { return "hitman"; }
         @Override public String getDisplayName() { return "Hitman"; }
@@ -460,12 +467,19 @@ public final class BuiltinGameModes {
         private void checkTeams(Game game) {
             List<UUID> livingHitmen = activeTeamMembers(game, hitmen);
             List<UUID> livingSurvivors = activeTeamMembers(game, survivors);
-            if (livingHitmen.isEmpty() && livingSurvivors.isEmpty()) {
-                finish(game, GameOutcome.DRAW, List.of(), "Niemand ist mehr in der Runde");
-            } else if (livingSurvivors.isEmpty()) {
-                finish(game, GameOutcome.VICTORY, livingHitmen, "Alle Überlebenden ausgeschieden");
+            if (livingSurvivors.isEmpty()) {
+                if (!escaped.isEmpty()) {
+                    finish(game, GameOutcome.VICTORY, List.copyOf(escaped),
+                            "Die entkommenen Überlebenden haben gewonnen");
+                } else if (livingHitmen.isEmpty()) {
+                    finish(game, GameOutcome.DRAW, List.of(), "Niemand ist mehr in der Runde");
+                } else {
+                    finish(game, GameOutcome.VICTORY, livingHitmen, "Alle Überlebenden wurden ausgeschaltet");
+                }
             } else if (livingHitmen.isEmpty()) {
-                finish(game, GameOutcome.VICTORY, livingSurvivors, "Alle Hitmen ausgeschieden");
+                java.util.Set<UUID> winners = new java.util.LinkedHashSet<>(escaped);
+                winners.addAll(livingSurvivors);
+                finish(game, GameOutcome.VICTORY, List.copyOf(winners), "Alle Hitmen ausgeschieden");
             }
         }
 
@@ -474,23 +488,35 @@ public final class BuiltinGameModes {
                     && game.getArena().spawnPoint("extraction").isPresent() && game.getMapInstance().isPresent()) {
                 org.bukkit.World world = plugin.getMapManager().getWorld(game.getMapInstance().orElseThrow());
                 org.bukkit.Location extraction = game.getArena().spawnPoint("extraction").orElseThrow().toLocation(world);
-                List<UUID> escaped = survivors.getMembers().stream()
+                double radius = Math.max(2, Math.min(12,
+                        game.getArena().modeIntSetting(getId(), "extraction_radius", 4)));
+                List<UUID> newlyEscaped = survivors.getMembers().stream()
+                        .filter(id -> !escaped.contains(id))
                         .filter(id -> game.getPlayer(id).map(p -> p.getStatus() == PlayerStatus.PLAYING).orElse(false))
                         .filter(id -> {
                             Player player = Bukkit.getPlayer(id);
-                            double radius = Math.max(2, Math.min(12,
-                                    game.getArena().modeIntSetting(getId(), "extraction_radius", 4)));
                             return player != null && player.getWorld().equals(world)
                                     && player.getLocation().distanceSquared(extraction) <= radius * radius;
                         }).toList();
-                if (!escaped.isEmpty()) {
-                    finish(game, GameOutcome.VICTORY, escaped, "Überlebende haben den Extraktionspunkt erreicht");
-                    return;
+                for (UUID id : newlyEscaped) {
+                    escaped.add(id);
+                    GamePlayer participant = game.getPlayer(id).orElse(null);
+                    if (participant != null) eliminate(game, participant);
+                    Player player = Bukkit.getPlayer(id);
+                    if (player != null) {
+                        player.sendTitle("§aEntkommen!", "§7Du hast die Evakuierung erreicht.", 5, 50, 15);
+                        player.sendMessage("§aDu bist entkommen! §7Du kannst die restliche Runde als Zuschauer verfolgen.");
+                    }
+                    announce("§a" + Bukkit.getOfflinePlayer(id).getName() + " §7hat die Evakuierung erreicht!");
                 }
+                if (!newlyEscaped.isEmpty()) checkTeams(game);
+                if (game.getState() != GameState.RUNNING) return;
             }
             if (timedOut(game, elapsedSeconds)) {
-                List<UUID> winners = activeTeamMembers(game, survivors);
-                finish(game, GameOutcome.TIMEOUT, winners, "Überlebende haben das Zeitlimit überstanden");
+                java.util.Set<UUID> winners = new java.util.LinkedHashSet<>(escaped);
+                winners.addAll(activeTeamMembers(game, survivors));
+                finish(game, GameOutcome.TIMEOUT, List.copyOf(winners),
+                        "Überlebende haben das Zeitlimit überstanden");
             }
         }
 
