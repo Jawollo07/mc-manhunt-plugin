@@ -718,7 +718,7 @@ public final class ArenaManagementMenu implements Listener {
             inventory.setItem(49, item(Material.ARROW, "§eZurück zur Team-Auswahl"));
             inventory.setItem(53, item(Material.BARRIER, "§cSchließen"));
             loadoutEditorBackups.putIfAbsent(player.getUniqueId(), new StartInventoryData(
-                    player.getInventory().getContents(),
+                    player.getInventory().getStorageContents(),
                     player.getInventory().getArmorContents(),
                     player.getInventory().getExtraContents()));
             player.openInventory(inventory);
@@ -733,7 +733,7 @@ public final class ArenaManagementMenu implements Listener {
         if (backup == null) return;
         var inventory = player.getInventory();
         inventory.clear();
-        inventory.setContents(backup.contents());
+        inventory.setStorageContents(backup.contents());
         inventory.setArmorContents(backup.armor());
         inventory.setExtraContents(backup.extra());
     }
