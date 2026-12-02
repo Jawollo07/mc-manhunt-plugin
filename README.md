@@ -146,3 +146,23 @@ Eine Lizenzdatei ist derzeit nicht Bestandteil des Repositorys. Bitte kläre die
 ### Bedrock compatibility
 
 With Geyser and Floodgate installed, Bedrock players receive native Cumulus forms for the lobby, admin controls, player overview, arena setup, mode settings, team spawnpoints and flexible team-to-spawn assignments, random-loot pool, team loadouts and per-arena round features (shrinking border, random events and tracking items). Java players continue using the existing inventory menus. Floodgate is an optional dependency; the plugin remains usable without it. For Bedrock team loadouts, prepare the desired items in your player inventory and save that inventory for the selected team.
+
+## JSON-Profile
+
+Spielregeln und Loot-Pools können zusätzlich als JSON-Profile unter `plugins/ManHunt/profiles/` abgelegt werden. Profile werden beim Start geladen und können mit `/manhunt profiles reload` neu eingelesen werden.
+
+```text
+/manhunt profiles list
+/manhunt profiles reload
+/manhunt profiles apply <arena> <profile>
+```
+
+Das mitgelieferte Profil `hogwarts` enthält einen gewichteten Loot-Pool (55 % gewöhnlich, 30 % ungewöhnlich, 12 % selten, 3 % episch) sowie Arena-Einstellungen für Tracker, Random Loot und Rundenfunktionen. Anwenden lässt es sich zum Beispiel mit:
+
+```text
+/manhunt profiles apply hogwarts hogwarts
+```
+
+Ein JSON-Profil kann `arenaSettings` mit beliebigen `modeId -> setting -> value`-Werten und einen optionalen `loot`-Abschnitt enthalten. Loot-Tiers besitzen ein Gewicht, eine Anzahl an Rolls und eine Liste gewichteter Items. Jedes Item definiert ein Bukkit-Material sowie minimale und maximale Stapelgröße. Die vorhandenen YAML-Konfigurationen und SQLite-Arena-Einstellungen bleiben kompatibel.
+
+Bereits befüllte Kisten aus importierten Karten werden beim ersten Öffnen innerhalb der aktiven temporären Arena-Kopie durch das Profil ersetzt. Normale Serverwelten bleiben unangetastet.
