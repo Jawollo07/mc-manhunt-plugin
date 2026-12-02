@@ -121,7 +121,6 @@ public final class JsonProfileManager {
         JsonObject profile = profiles.get(normalize(id));
         if (profile == null) throw new IllegalArgumentException("Unknown JSON profile: " + id);
 
-        final Arena[] updatedHolder = {arena};
         Arena updated = arena;
         JsonElement settingsElement = profile.get("arenaSettings");
         if (settingsElement != null && settingsElement.isJsonObject()) {
@@ -149,11 +148,12 @@ public final class JsonProfileManager {
         }
         if (profile.has("startInventories") && profile.get("startInventories").isJsonObject()) {
             // Convert the portable JSON definitions into the existing versioned Bukkit format.
-            parseStartInventories(profile.getAsJsonObject("startInventories"))
-                    .forEach((teamOrRole, encoded) ->
-                            updatedHolder[0] = updatedHolder[0].withModeSetting("loadouts", teamOrRole, encoded));
+            for (Map.Entry<String, String> loadout :
+                    parseStartInventories(profile.getAsJsonObject("startInventories")).entrySet()) {
+                updated = updated.withModeSetting("loadouts", loadout.getKey(), loadout.getValue());
+            }
         }
-        return updatedHolder[0];
+        return updated;
     }
 
 
