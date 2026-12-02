@@ -61,6 +61,13 @@ public final class JsonProfileManager {
                     if (!id.matches("[a-zA-Z0-9_-]{1,48}")) {
                         throw new IllegalArgumentException("Invalid profile id: " + id);
                     }
+                    if (root.has("arenaSettings") && !root.get("arenaSettings").isJsonObject()) {
+                        throw new IllegalArgumentException("arenaSettings must be a JSON object");
+                    }
+                    if (root.has("loot")) {
+                        if (!root.get("loot").isJsonObject()) throw new IllegalArgumentException("loot must be a JSON object");
+                        parseLoot(root.getAsJsonObject("loot"));
+                    }
                     loaded.put(id.toLowerCase(Locale.ROOT), root.deepCopy());
                 } catch (RuntimeException exception) {
                     plugin.getLogger().warning("Skipping invalid JSON profile " + path + ": " + exception.getMessage());
