@@ -24,7 +24,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
 
 /**
- * Loads data-driven game profiles from plugins/ManHunt/profiles/**/*.json.
+ * Loads data-driven game profiles from the plugin profiles directory, including nested folders.
  *
  * A profile can contain an arenaSettings object and a weighted loot definition.
  * Values are validated when loaded; a malformed profile is skipped without
