@@ -17,6 +17,9 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -51,6 +54,24 @@ public final class JsonProfileManager {
         Path bundledDefault = directory.resolve("hogwarts.json");
         if (!Files.exists(bundledDefault)) {
             plugin.saveResource("profiles/hogwarts.json", false);
+        } else {
+            // Migrate older generated Hogwarts profiles without overwriting user edits.
+            try (InputStream resource = plugin.getResource("profiles/hogwarts.json")) {
+                if (resource != null) {
+                    JsonObject defaults;
+                    try (InputStreamReader reader = new InputStreamReader(resource, StandardCharsets.UTF_8)) {
+                        defaults = JsonParser.parseReader(reader).getAsJsonObject();
+                    }
+                    JsonObject existing = JsonParser.parseString(Files.readString(bundledDefault)).getAsJsonObject();
+                    if (!existing.has("startInventories") && defaults.has("startInventories")) {
+                        existing.add("startInventories", defaults.get("startInventories").deepCopy());
+                        Files.writeString(bundledDefault, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(existing));
+                        plugin.getLogger().info("Added the bundled JSON start inventories to the existing Hogwarts profile.");
+                    }
+                }
+            } catch (RuntimeException exception) {
+                plugin.getLogger().warning("Could not migrate the existing Hogwarts profile: " + exception.getMessage());
+            }
         }
 
         Map<String, JsonObject> loaded = new LinkedHashMap<>();
