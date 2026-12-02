@@ -541,3 +541,35 @@ Fehlerberichte und Verbesserungsvorschläge: https://github.com/Jawollo07/mc-man
 Wenn Geyser und Floodgate installiert sind, erkennt ManHunt Bedrock-Spieler über die offizielle Floodgate-API und öffnet native Bedrock-Formulare statt Java-Inventarfenstern. Das betrifft Lobby, Admin-Menü, Spielerübersicht sowie Arena-/Vorlagenverwaltung, Arena-Setup, Modusregeln, Team-Spawnpunkte, Random-Loot-Pool und Rundenfunktionen (schrumpfende Arena, zufällige Events und Tracking-Items). Java-Spieler behalten die bisherigen Inventar-Menüs. Floodgate ist eine optionale Abhängigkeit; ohne Floodgate bleibt das Plugin für Java-Clients nutzbar.
 
 **Team-Startinventare auf Bedrock:** Lege die gewünschten Items und Rüstung in dein eigenes Spielerinventar und wähle beim gewünschten Team „Mein aktuelles Inventar als Startinventar speichern“. Zurücksetzen ist ebenfalls über das Bedrock-Formular möglich.
+
+## JSON-Profile und datengetriebene Einstellungen
+
+ManHunt kann zusätzlich zu den bisherigen GUI- und SQLite-Einstellungen JSON-Profile laden. Die Dateien liegen unter `plugins/ManHunt/profiles/`; Unterordner werden ebenfalls durchsucht. Das Profil `hogwarts.json` wird beim ersten Start automatisch bereitgestellt.
+
+Verfügbare Befehle:
+
+```text
+/manhunt profiles list
+/manhunt profiles reload
+/manhunt profiles apply <arena-id> <profile-id>
+```
+
+Beispiel für die Hogwarts-Konfiguration:
+
+```text
+/manhunt profiles apply hogwarts hogwarts
+```
+
+Die Profil-ID `hogwarts` ist unabhängig von der Arena-ID. Ersetze `hogwarts` an erster Stelle durch die tatsächliche ID deiner Arena.
+
+Ein Profil besteht aus:
+
+- `id`, `name`, `description`: Kennung und Beschreibung.
+- `arenaSettings`: beliebige skalare Werte nach `modeId -> settingName -> value`. Diese Werte werden in den vorhandenen arena-spezifischen Einstellungen gespeichert und von den jeweiligen Plugin-Systemen ausgewertet.
+- `loot`: optionaler gewichteter Loot-Pool. `chance` bestimmt, bei wie vielen Kisten er angewendet wird, `minDistance` begrenzt den Abstand zwischen bereits veränderten Kisten, `tiers[].weight` bestimmt die Seltenheitswahrscheinlichkeit und `items[]` enthält Material, Stapelgrößen, optionale Item-Gewichte und optionale Tranktypen.
+
+Ein Profil wird mit `profiles reload` neu eingelesen. Anschließend wird es mit `profiles apply` einer Arena zugewiesen. Änderungen am JSON wirken nicht automatisch auf bereits laufende Runden; die Arena-Einstellungen werden für die nächste Runde verwendet.
+
+Bei importierten Karten sind Kisten oft bereits statisch befüllt. Diese Inhalte werden in der temporären Arena-Kopie beim ersten Öffnen der jeweiligen Kiste durch das Profil ersetzt. Die eigentliche Vorlagenwelt und normale Serverwelten bleiben unverändert.
+
+Neue Systeme können weitere Abschnitte im selben JSON-Profil verwenden und ihre Werte über `arenaSettings` beziehen, ohne für jede Arena eine neue Java-Klasse oder eine neue Konfigurationsdatei zu benötigen.
