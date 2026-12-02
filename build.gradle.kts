@@ -18,6 +18,7 @@ dependencies {
     compileOnly("org.geysermc.floodgate:api:2.2.5-SNAPSHOT")
     implementation("com.zaxxer:HikariCP:4.0.3")
     implementation("org.xerial:sqlite-jdbc:3.50.3.0")
+    implementation("com.google.code.gson:gson:2.13.2")
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
     testRuntimeOnly("io.papermc.paper:paper-api:26.3.build.+")
