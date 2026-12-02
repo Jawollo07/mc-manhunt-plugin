@@ -7,12 +7,12 @@
       "random_loot_enabled": true,
       "random_loot_chance": 100,
       "random_loot_min_distance": 0,
-      "bounds_pos1_x": -283.0,
-      "bounds_pos1_y": 16.0,
-      "bounds_pos1_z": 406.0,
-      "bounds_pos2_x": 15.0,
-      "bounds_pos2_y": 263.0,
-      "bounds_pos2_z": 641.0,
+      "bounds_pos1_x": -283,
+      "bounds_pos1_y": 16,
+      "bounds_pos1_z": 406,
+      "bounds_pos2_x": 15,
+      "bounds_pos2_y": 263,
+      "bounds_pos2_z": 641,
       "tracking_enabled": true,
       "tracking_cooldown_seconds": 45,
       "tracking_range": 128,
@@ -32,73 +32,541 @@
       {
         "id": "common",
         "weight": 55,
-        "rolls": { "min": 3, "max": 5 },
+        "rolls": {
+          "min": 3,
+          "max": 5
+        },
         "items": [
-          { "material": "BREAD", "amount": { "min": 2, "max": 5 } },
-          { "material": "COOKED_BEEF", "amount": { "min": 2, "max": 4 } },
-          { "material": "BAKED_POTATO", "amount": { "min": 2, "max": 5 } },
-          { "material": "APPLE", "amount": { "min": 2, "max": 4 } },
-          { "material": "TORCH", "amount": { "min": 4, "max": 12 } },
-          { "material": "COAL", "amount": { "min": 2, "max": 5 } },
-          { "material": "OAK_PLANKS", "amount": { "min": 8, "max": 16 } },
-          { "material": "COBBLESTONE", "amount": { "min": 8, "max": 16 } },
-          { "material": "IRON_NUGGET", "amount": { "min": 2, "max": 5 } },
-          { "material": "ARROW", "amount": { "min": 4, "max": 8 } },
-          { "material": "LEATHER", "amount": { "min": 2, "max": 4 } },
-          { "material": "STICK", "amount": { "min": 4, "max": 8 } }
+          {
+            "material": "BREAD",
+            "amount": {
+              "min": 2,
+              "max": 5
+            }
+          },
+          {
+            "material": "COOKED_BEEF",
+            "amount": {
+              "min": 2,
+              "max": 4
+            }
+          },
+          {
+            "material": "BAKED_POTATO",
+            "amount": {
+              "min": 2,
+              "max": 5
+            }
+          },
+          {
+            "material": "APPLE",
+            "amount": {
+              "min": 2,
+              "max": 4
+            }
+          },
+          {
+            "material": "TORCH",
+            "amount": {
+              "min": 4,
+              "max": 12
+            }
+          },
+          {
+            "material": "COAL",
+            "amount": {
+              "min": 2,
+              "max": 5
+            }
+          },
+          {
+            "material": "OAK_PLANKS",
+            "amount": {
+              "min": 8,
+              "max": 16
+            }
+          },
+          {
+            "material": "COBBLESTONE",
+            "amount": {
+              "min": 8,
+              "max": 16
+            }
+          },
+          {
+            "material": "IRON_NUGGET",
+            "amount": {
+              "min": 2,
+              "max": 5
+            }
+          },
+          {
+            "material": "ARROW",
+            "amount": {
+              "min": 4,
+              "max": 8
+            }
+          },
+          {
+            "material": "LEATHER",
+            "amount": {
+              "min": 2,
+              "max": 4
+            }
+          },
+          {
+            "material": "STICK",
+            "amount": {
+              "min": 4,
+              "max": 8
+            }
+          }
         ]
       },
       {
         "id": "uncommon",
         "weight": 30,
-        "rolls": { "min": 3, "max": 5 },
+        "rolls": {
+          "min": 3,
+          "max": 5
+        },
         "items": [
-          { "material": "RAW_IRON", "amount": { "min": 2, "max": 4 } },
-          { "material": "IRON_INGOT", "amount": { "min": 2, "max": 4 } },
-          { "material": "SHIELD", "amount": { "min": 1, "max": 1 } },
-          { "material": "WATER_BUCKET", "amount": { "min": 1, "max": 1 } },
-          { "material": "BUCKET", "amount": { "min": 1, "max": 1 } },
-          { "material": "FISHING_ROD", "amount": { "min": 1, "max": 1 } },
-          { "material": "BOW", "amount": { "min": 1, "max": 1 } },
-          { "material": "STONE_SWORD", "amount": { "min": 1, "max": 1 } },
-          { "material": "IRON_AXE", "amount": { "min": 1, "max": 1 } },
-          { "material": "LADDER", "amount": { "min": 4, "max": 8 } },
-          { "material": "COBWEB", "amount": { "min": 1, "max": 3 } },
-          { "material": "ENDER_PEARL", "amount": { "min": 1, "max": 1 } },
-          { "material": "GOLD_INGOT", "amount": { "min": 1, "max": 3 } },
-          { "material": "FLINT_AND_STEEL", "amount": { "min": 1, "max": 1 } }
+          {
+            "material": "RAW_IRON",
+            "amount": {
+              "min": 2,
+              "max": 4
+            }
+          },
+          {
+            "material": "IRON_INGOT",
+            "amount": {
+              "min": 2,
+              "max": 4
+            }
+          },
+          {
+            "material": "SHIELD",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "WATER_BUCKET",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "BUCKET",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "FISHING_ROD",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "BOW",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "STONE_SWORD",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "IRON_AXE",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "LADDER",
+            "amount": {
+              "min": 4,
+              "max": 8
+            }
+          },
+          {
+            "material": "COBWEB",
+            "amount": {
+              "min": 1,
+              "max": 3
+            }
+          },
+          {
+            "material": "ENDER_PEARL",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "GOLD_INGOT",
+            "amount": {
+              "min": 1,
+              "max": 3
+            }
+          },
+          {
+            "material": "FLINT_AND_STEEL",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          }
         ]
       },
       {
         "id": "rare",
         "weight": 12,
-        "rolls": { "min": 2, "max": 4 },
+        "rolls": {
+          "min": 2,
+          "max": 4
+        },
         "items": [
-          { "material": "IRON_SWORD", "amount": { "min": 1, "max": 1 } },
-          { "material": "IRON_CHESTPLATE", "amount": { "min": 1, "max": 1 } },
-          { "material": "IRON_HELMET", "amount": { "min": 1, "max": 1 } },
-          { "material": "IRON_LEGGINGS", "amount": { "min": 1, "max": 1 } },
-          { "material": "IRON_BOOTS", "amount": { "min": 1, "max": 1 } },
-          { "material": "GOLDEN_APPLE", "amount": { "min": 1, "max": 1 } },
-          { "material": "ENDER_PEARL", "amount": { "min": 2, "max": 2 } },
-          { "material": "DIAMOND", "amount": { "min": 1, "max": 1 } },
-          { "material": "POTION", "potionType": "SWIFTNESS", "amount": { "min": 1, "max": 1 } },
-          { "material": "SPLASH_POTION", "potionType": "HEALING", "amount": { "min": 1, "max": 1 } }
+          {
+            "material": "IRON_SWORD",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "IRON_CHESTPLATE",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "IRON_HELMET",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "IRON_LEGGINGS",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "IRON_BOOTS",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "GOLDEN_APPLE",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "ENDER_PEARL",
+            "amount": {
+              "min": 2,
+              "max": 2
+            }
+          },
+          {
+            "material": "DIAMOND",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "POTION",
+            "potionType": "SWIFTNESS",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "SPLASH_POTION",
+            "potionType": "HEALING",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          }
         ]
       },
       {
         "id": "epic",
         "weight": 3,
-        "rolls": { "min": 1, "max": 2 },
+        "rolls": {
+          "min": 1,
+          "max": 2
+        },
         "items": [
-          { "material": "DIAMOND_SWORD", "amount": { "min": 1, "max": 1 } },
-          { "material": "DIAMOND_PICKAXE", "amount": { "min": 1, "max": 1 } },
-          { "material": "DIAMOND", "amount": { "min": 2, "max": 2 } },
-          { "material": "GOLDEN_APPLE", "amount": { "min": 2, "max": 2 } },
-          { "material": "IRON_SWORD", "amount": { "min": 1, "max": 1 } },
-          { "material": "POTION", "potionType": "STRENGTH", "amount": { "min": 1, "max": 1 } }
+          {
+            "material": "DIAMOND_SWORD",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "DIAMOND_PICKAXE",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "DIAMOND",
+            "amount": {
+              "min": 2,
+              "max": 2
+            }
+          },
+          {
+            "material": "GOLDEN_APPLE",
+            "amount": {
+              "min": 2,
+              "max": 2
+            }
+          },
+          {
+            "material": "IRON_SWORD",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "material": "POTION",
+            "potionType": "STRENGTH",
+            "amount": {
+              "min": 1,
+              "max": 1
+            }
+          }
         ]
       }
     ]
+  },
+  "startInventories": {
+    "hunters": {
+      "items": [
+        {
+          "slot": 0,
+          "material": "STONE_SWORD"
+        },
+        {
+          "slot": 1,
+          "material": "COMPASS"
+        },
+        {
+          "slot": 2,
+          "material": "BREAD",
+          "amount": 8
+        },
+        {
+          "slot": 3,
+          "material": "BOW"
+        },
+        {
+          "slot": 4,
+          "material": "ARROW",
+          "amount": 8
+        }
+      ],
+      "armor": {
+        "boots": {
+          "material": "LEATHER_BOOTS"
+        },
+        "chestplate": {
+          "material": "LEATHER_CHESTPLATE"
+        }
+      }
+    },
+    "survivors": {
+      "items": [
+        {
+          "slot": 0,
+          "material": "STONE_AXE"
+        },
+        {
+          "slot": 1,
+          "material": "BOW"
+        },
+        {
+          "slot": 2,
+          "material": "ARROW",
+          "amount": 8
+        },
+        {
+          "slot": 3,
+          "material": "BREAD",
+          "amount": 10
+        },
+        {
+          "slot": 4,
+          "material": "COOKED_BEEF",
+          "amount": 4
+        }
+      ],
+      "armor": {
+        "boots": {
+          "material": "LEATHER_BOOTS"
+        },
+        "leggings": {
+          "material": "LEATHER_LEGGINGS"
+        },
+        "chestplate": {
+          "material": "LEATHER_CHESTPLATE"
+        }
+      },
+      "offhand": {
+        "material": "SHIELD"
+      }
+    },
+    "assassins": {
+      "items": [
+        {
+          "slot": 0,
+          "material": "STONE_SWORD"
+        },
+        {
+          "slot": 1,
+          "material": "COMPASS"
+        },
+        {
+          "slot": 2,
+          "material": "BREAD",
+          "amount": 8
+        },
+        {
+          "slot": 3,
+          "material": "ENDER_PEARL",
+          "amount": 1
+        }
+      ],
+      "armor": {
+        "boots": {
+          "material": "LEATHER_BOOTS"
+        },
+        "chestplate": {
+          "material": "LEATHER_CHESTPLATE"
+        }
+      }
+    },
+    "hitmen": {
+      "items": [
+        {
+          "slot": 0,
+          "material": "IRON_SWORD"
+        },
+        {
+          "slot": 1,
+          "material": "CROSSBOW"
+        },
+        {
+          "slot": 2,
+          "material": "ARROW",
+          "amount": 8
+        },
+        {
+          "slot": 3,
+          "material": "BREAD",
+          "amount": 8
+        }
+      ],
+      "armor": {
+        "boots": {
+          "material": "LEATHER_BOOTS"
+        },
+        "leggings": {
+          "material": "LEATHER_LEGGINGS"
+        },
+        "chestplate": {
+          "material": "IRON_CHESTPLATE"
+        }
+      }
+    },
+    "juggernaut": {
+      "items": [
+        {
+          "slot": 0,
+          "material": "IRON_SWORD"
+        },
+        {
+          "slot": 1,
+          "material": "GOLDEN_APPLE",
+          "amount": 2
+        },
+        {
+          "slot": 2,
+          "material": "COOKED_BEEF",
+          "amount": 16
+        }
+      ],
+      "armor": {
+        "boots": {
+          "material": "IRON_BOOTS"
+        },
+        "leggings": {
+          "material": "IRON_LEGGINGS"
+        },
+        "chestplate": {
+          "material": "IRON_CHESTPLATE"
+        },
+        "helmet": {
+          "material": "IRON_HELMET"
+        }
+      },
+      "offhand": {
+        "material": "SHIELD"
+      }
+    },
+    "infected": {
+      "items": [
+        {
+          "slot": 0,
+          "material": "STONE_SWORD"
+        },
+        {
+          "slot": 1,
+          "material": "ROTTEN_FLESH",
+          "amount": 8
+        },
+        {
+          "slot": 2,
+          "material": "BREAD",
+          "amount": 4
+        }
+      ],
+      "armor": {
+        "boots": {
+          "material": "LEATHER_BOOTS"
+        },
+        "chestplate": {
+          "material": "LEATHER_CHESTPLATE"
+        }
+      }
+    }
   }
 }
