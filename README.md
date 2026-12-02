@@ -166,3 +166,28 @@ Das mitgelieferte Profil `hogwarts` enthält einen gewichteten Loot-Pool (55 % g
 Ein JSON-Profil kann `arenaSettings` mit beliebigen `modeId -> setting -> value`-Werten und einen optionalen `loot`-Abschnitt enthalten. Loot-Tiers besitzen ein Gewicht, eine Anzahl an Rolls und eine Liste gewichteter Items. Jedes Item definiert ein Bukkit-Material sowie minimale und maximale Stapelgröße. Die vorhandenen YAML-Konfigurationen und SQLite-Arena-Einstellungen bleiben kompatibel.
 
 Bereits befüllte Kisten aus importierten Karten werden beim ersten Öffnen innerhalb der aktiven temporären Arena-Kopie durch das Profil ersetzt. Normale Serverwelten bleiben unangetastet.
+
+### JSON-Startinventare
+
+Profile können zusätzlich den Abschnitt `startInventories` enthalten. Die Schlüssel entsprechen den vorhandenen Team-/Rollen-Loadout-IDs (`hunters`, `survivors`, `assassins`, `hitmen`, `juggernaut`, `infected`). Beim Anwenden eines Profils werden diese JSON-Definitionen in das vorhandene versionierte Arena-Loadout-Format umgewandelt. Das bisherige GUI-Loadout-System bleibt kompatibel.
+
+Beispiel:
+
+```json
+"startInventories": {
+  "hunters": {
+    "items": [
+      { "slot": 0, "material": "STONE_SWORD", "amount": 1 },
+      { "slot": 1, "material": "COMPASS", "amount": 1 },
+      { "slot": 2, "material": "BREAD", "amount": 8 }
+    ],
+    "armor": {
+      "boots": { "material": "LEATHER_BOOTS" },
+      "chestplate": { "material": "LEATHER_CHESTPLATE" }
+    },
+    "offhand": { "material": "SHIELD" }
+  }
+}
+```
+
+Unterstützt werden Inventar-Slots `0–35`, Rüstung (`boots`, `leggings`, `chestplate`, `helmet`), Schildhand (`offhand`), `name`, `lore`, `enchantments` und `potionType`. Items werden mit ihren Metadaten gespeichert. Die Loadouts werden wie bisher beim Rundenstart nach Team/Rolle vergeben; Rollen-Loadouts haben Vorrang vor Team-Loadouts.
