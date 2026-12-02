@@ -6,8 +6,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.jawollo07.manhunt.ManHuntPlugin;
 import de.jawollo07.manhunt.arena.Arena;
+import de.jawollo07.manhunt.arena.StartInventoryData;
+import net.kyori.adventure.text.Component;
+import org.bukkit.NamespacedKey;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 
@@ -64,6 +69,12 @@ public final class JsonProfileManager {
                     if (root.has("arenaSettings") && !root.get("arenaSettings").isJsonObject()) {
                         throw new IllegalArgumentException("arenaSettings must be a JSON object");
                     }
+                    if (root.has("startInventories")) {
+                        if (!root.get("startInventories").isJsonObject()) {
+                            throw new IllegalArgumentException("startInventories must be a JSON object");
+                        }
+                        parseStartInventories(root.getAsJsonObject("startInventories"));
+                    }
                     if (root.has("loot")) {
                         if (!root.get("loot").isJsonObject()) throw new IllegalArgumentException("loot must be a JSON object");
                         parseLoot(root.getAsJsonObject("loot"));
@@ -110,6 +121,7 @@ public final class JsonProfileManager {
         JsonObject profile = profiles.get(normalize(id));
         if (profile == null) throw new IllegalArgumentException("Unknown JSON profile: " + id);
 
+        final Arena[] updatedHolder = {arena};
         Arena updated = arena;
         JsonElement settingsElement = profile.get("arenaSettings");
         if (settingsElement != null && settingsElement.isJsonObject()) {
@@ -135,7 +147,125 @@ public final class JsonProfileManager {
             updated = updated.withModeSetting("general", "random_loot_profile", normalize(id));
             updated = updated.withModeSetting("general", "random_loot_enabled", "true");
         }
-        return updated;
+        if (profile.has("startInventories") && profile.get("startInventories").isJsonObject()) {
+            // Convert the portable JSON definitions into the existing versioned Bukkit format.
+            parseStartInventories(profile.getAsJsonObject("startInventories"))
+                    .forEach((teamOrRole, encoded) ->
+                            updatedHolder[0] = updatedHolder[0].withModeSetting("loadouts", teamOrRole, encoded));
+        }
+        return updatedHolder[0];
+    }
+
+
+    /**
+     * Parses portable JSON loadouts and encodes them into the same versioned format
+     * used by the in-game arena loadout editor.
+     */
+    private Map<String, String> parseStartInventories(JsonObject definitions) {
+        Map<String, String> encoded = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : definitions.entrySet()) {
+            String key = normalize(entry.getKey());
+            if (!key.matches("[a-z0-9_-]{1,64}")) {
+                throw new IllegalArgumentException("Invalid start inventory key: " + entry.getKey());
+            }
+            if (!entry.getValue().isJsonObject()) {
+                throw new IllegalArgumentException("Start inventory '" + key + "' must be an object");
+            }
+            JsonObject definition = entry.getValue().getAsJsonObject();
+            ItemStack[] contents = new ItemStack[36];
+            ItemStack[] armor = new ItemStack[4]; // boots, leggings, chestplate, helmet
+            ItemStack[] extra = new ItemStack[1]; // offhand
+
+            JsonArray items = array(definition, "items");
+            for (JsonElement element : items) {
+                if (!element.isJsonObject()) throw new IllegalArgumentException("Invalid item in loadout '" + key + "'");
+                JsonObject item = element.getAsJsonObject();
+                int slot = integer(item, "slot", -1);
+                if (slot < 0 || slot >= contents.length) {
+                    throw new IllegalArgumentException("Slot must be between 0 and 35 in loadout '" + key + "'");
+                }
+                if (contents[slot] != null) {
+                    throw new IllegalArgumentException("Duplicate slot " + slot + " in loadout '" + key + "'");
+                }
+                contents[slot] = parseProfileItem(item, key);
+            }
+
+            JsonObject armorObject = object(definition, "armor");
+            String[] armorKeys = {"boots", "leggings", "chestplate", "helmet"};
+            for (int i = 0; i < armorKeys.length; i++) {
+                JsonElement armorElement = armorObject.get(armorKeys[i]);
+                if (armorElement != null && !armorElement.isJsonNull()) {
+                    if (!armorElement.isJsonObject()) throw new IllegalArgumentException("armor." + armorKeys[i] + " must be an object");
+                    armor[i] = parseProfileItem(armorElement.getAsJsonObject(), key);
+                }
+            }
+
+            JsonElement offhand = definition.get("offhand");
+            if (offhand != null && !offhand.isJsonNull()) {
+                if (!offhand.isJsonObject()) throw new IllegalArgumentException("offhand must be an object");
+                extra[0] = parseProfileItem(offhand.getAsJsonObject(), key);
+            }
+
+            try {
+                encoded.put(key, new StartInventoryData(contents, armor, extra).encode());
+            } catch (IOException exception) {
+                throw new IllegalArgumentException("Could not encode start inventory '" + key + "'", exception);
+            }
+        }
+        return encoded;
+    }
+
+    private ItemStack parseProfileItem(JsonObject item, String loadoutKey) {
+        String materialName = string(item, "material", "").trim();
+        Material material = Material.matchMaterial(materialName);
+        if (material == null || !material.isItem() || material.isAir()) {
+            throw new IllegalArgumentException("Unknown/non-item material '" + materialName + "' in loadout '" + loadoutKey + "'");
+        }
+        int amount = integer(item, "amount", 1);
+        if (amount < 1 || amount > material.getMaxStackSize()) {
+            throw new IllegalArgumentException("Invalid amount for " + materialName + " in loadout '" + loadoutKey + "'");
+        }
+
+        ItemStack stack = new ItemStack(material, amount);
+        ItemMeta meta = stack.getItemMeta();
+        String displayName = string(item, "name", "");
+        if (!displayName.isBlank()) meta.displayName(Component.text(displayName));
+
+        JsonArray lore = array(item, "lore");
+        if (!lore.isEmpty()) {
+            List<Component> lines = new ArrayList<>();
+            for (JsonElement line : lore) {
+                if (!line.isJsonPrimitive()) throw new IllegalArgumentException("Lore entries must be strings");
+                lines.add(Component.text(line.getAsString()));
+            }
+            meta.lore(lines);
+        }
+
+        JsonObject enchantments = object(item, "enchantments");
+        for (Map.Entry<String, JsonElement> enchantmentEntry : enchantments.entrySet()) {
+            if (!enchantmentEntry.getValue().isJsonPrimitive()) {
+                throw new IllegalArgumentException("Enchantment level must be an integer");
+            }
+            String enchantmentKey = enchantmentEntry.getKey().toLowerCase(Locale.ROOT);
+            Enchantment enchantment = Enchantment.getByKey(NamespacedKey.minecraft(enchantmentKey));
+            if (enchantment == null) {
+                throw new IllegalArgumentException("Unknown enchantment: " + enchantmentKey);
+            }
+            int level = enchantmentEntry.getValue().getAsInt();
+            if (level < 1 || level > 255) throw new IllegalArgumentException("Invalid enchantment level: " + level);
+            meta.addEnchant(enchantment, level, true);
+        }
+
+        if (!string(item, "potionType", "").isBlank() && meta instanceof PotionMeta potionMeta) {
+            String potionType = string(item, "potionType", "").trim().toUpperCase(Locale.ROOT);
+            try {
+                potionMeta.setBasePotionType(PotionType.valueOf(potionType));
+            } catch (IllegalArgumentException exception) {
+                throw new IllegalArgumentException("Unknown potionType '" + potionType + "' in loadout '" + loadoutKey + "'");
+            }
+        }
+        stack.setItemMeta(meta);
+        return stack;
     }
 
     private LootProfile parseLoot(JsonObject loot) {
