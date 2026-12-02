@@ -160,7 +160,7 @@ Spielregeln und Loot-Pools können zusätzlich als JSON-Profile unter `plugins/M
 Das mitgelieferte Profil `hogwarts` enthält einen gewichteten Loot-Pool (55 % gewöhnlich, 30 % ungewöhnlich, 12 % selten, 3 % episch) sowie Arena-Einstellungen für Tracker, Random Loot und Rundenfunktionen. Anwenden lässt es sich zum Beispiel mit:
 
 ```text
-/manhunt profiles apply hogwarts hogwarts
+/manhunt profiles apply <arena-id> hogwarts
 ```
 
 Ein JSON-Profil kann `arenaSettings` mit beliebigen `modeId -> setting -> value`-Werten und einen optionalen `loot`-Abschnitt enthalten. Loot-Tiers besitzen ein Gewicht, eine Anzahl an Rolls und eine Liste gewichteter Items. Jedes Item definiert ein Bukkit-Material sowie minimale und maximale Stapelgröße. Die vorhandenen YAML-Konfigurationen und SQLite-Arena-Einstellungen bleiben kompatibel.
