@@ -573,3 +573,28 @@ Ein Profil wird mit `profiles reload` neu eingelesen. Anschließend wird es mit 
 Bei importierten Karten sind Kisten oft bereits statisch befüllt. Diese Inhalte werden in der temporären Arena-Kopie beim ersten Öffnen der jeweiligen Kiste durch das Profil ersetzt. Die eigentliche Vorlagenwelt und normale Serverwelten bleiben unverändert.
 
 Neue Systeme können weitere Abschnitte im selben JSON-Profil verwenden und ihre Werte über `arenaSettings` beziehen, ohne für jede Arena eine neue Java-Klasse oder eine neue Konfigurationsdatei zu benötigen.
+
+### JSON-Startinventare
+
+Profile können zusätzlich den Abschnitt `startInventories` enthalten. Die Schlüssel entsprechen den vorhandenen Team-/Rollen-Loadout-IDs (`hunters`, `survivors`, `assassins`, `hitmen`, `juggernaut`, `infected`). Beim Anwenden eines Profils werden diese JSON-Definitionen in das vorhandene versionierte Arena-Loadout-Format umgewandelt. Das bisherige GUI-Loadout-System bleibt kompatibel.
+
+Beispiel:
+
+```json
+"startInventories": {
+  "hunters": {
+    "items": [
+      { "slot": 0, "material": "STONE_SWORD", "amount": 1 },
+      { "slot": 1, "material": "COMPASS", "amount": 1 },
+      { "slot": 2, "material": "BREAD", "amount": 8 }
+    ],
+    "armor": {
+      "boots": { "material": "LEATHER_BOOTS" },
+      "chestplate": { "material": "LEATHER_CHESTPLATE" }
+    },
+    "offhand": { "material": "SHIELD" }
+  }
+}
+```
+
+Unterstützt werden Inventar-Slots `0–35`, Rüstung (`boots`, `leggings`, `chestplate`, `helmet`), Schildhand (`offhand`), `name`, `lore`, `enchantments` und `potionType`. Items werden mit ihren Metadaten gespeichert. Die Loadouts werden wie bisher beim Rundenstart nach Team/Rolle vergeben; Rollen-Loadouts haben Vorrang vor Team-Loadouts.
