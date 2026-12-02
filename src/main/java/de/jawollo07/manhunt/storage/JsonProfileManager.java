@@ -8,12 +8,13 @@ import de.jawollo07.manhunt.ManHuntPlugin;
 import de.jawollo07.manhunt.arena.Arena;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.potion.PotionType;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -161,7 +162,16 @@ public final class JsonProfileManager {
                 int minimum = clamp(integer(amount, "min", 1), 1, material.getMaxStackSize());
                 int maximum = clamp(integer(amount, "max", minimum), minimum, material.getMaxStackSize());
                 int itemWeight = clamp(integer(item, "weight", 1), 1, 1_000_000);
-                entries.add(new LootEntry(material, minimum, maximum, itemWeight));
+                String potionType = string(item, "potionType", "").trim().toUpperCase(Locale.ROOT);
+                if (!potionType.isBlank()) {
+                    try {
+                        PotionType.valueOf(potionType);
+                    } catch (IllegalArgumentException exception) {
+                        plugin.getLogger().warning("Unknown potionType in loot profile: " + potionType);
+                        potionType = "";
+                    }
+                }
+                entries.add(new LootEntry(material, minimum, maximum, itemWeight, potionType));
             }
             if (weight > 0 && !entries.isEmpty()) {
                 tiers.add(new LootTier(tierId, weight, tierMin, tierMax, List.copyOf(entries)));
@@ -208,7 +218,7 @@ public final class JsonProfileManager {
         return dot < 0 ? filename : filename.substring(0, dot);
     }
 
-    public record LootEntry(Material material, int minAmount, int maxAmount, int weight) { }
+    public record LootEntry(Material material, int minAmount, int maxAmount, int weight, String potionType) { }
 
     public record LootTier(String id, int weight, int minRolls, int maxRolls, List<LootEntry> items) { }
 
@@ -223,7 +233,12 @@ public final class JsonProfileManager {
                 LootEntry entry = chooseEntry(tier.items(), random);
                 if (entry == null) continue;
                 int amount = random.nextInt(entry.minAmount(), entry.maxAmount() + 1);
-                result.add(new ItemStack(entry.material(), amount));
+                ItemStack stack = new ItemStack(entry.material(), amount);
+                if (!entry.potionType().isBlank() && stack.getItemMeta() instanceof PotionMeta meta) {
+                    meta.setBasePotionType(PotionType.valueOf(entry.potionType()));
+                    stack.setItemMeta(meta);
+                }
+                result.add(stack);
             }
             return List.copyOf(result);
         }
