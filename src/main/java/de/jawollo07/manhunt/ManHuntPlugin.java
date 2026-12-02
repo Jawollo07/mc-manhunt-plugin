@@ -21,6 +21,7 @@ import de.jawollo07.manhunt.player.PlayerSnapshotRepository;
 import de.jawollo07.manhunt.player.PlayerSnapshotService;
 import de.jawollo07.manhunt.storage.ConfigManager;
 import de.jawollo07.manhunt.storage.StorageManager;
+import de.jawollo07.manhunt.storage.JsonProfileManager;
 import de.jawollo07.manhunt.stats.GameStatisticsRepository;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
@@ -28,6 +29,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class ManHuntPlugin extends JavaPlugin {
     private ConfigManager configManager;
+    private JsonProfileManager jsonProfileManager;
     private BedrockMenuService bedrockMenuService;
     private GameManager gameManager;
     private GameHudService gameHudService;
@@ -55,6 +57,14 @@ public final class ManHuntPlugin extends JavaPlugin {
             getLogger().info("Floodgate detected; native Bedrock forms are enabled.");
         }
         configManager = new ConfigManager(this);
+        jsonProfileManager = new JsonProfileManager(this);
+        try {
+            jsonProfileManager.reload();
+        } catch (java.io.IOException exception) {
+            getLogger().severe("Could not load JSON profiles: " + exception.getMessage());
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         gameManager = new GameManager();
         gameModeRegistry = new GameModeRegistry();
         for (de.jawollo07.manhunt.modes.GameModeFactory factory :
@@ -181,6 +191,7 @@ public final class ManHuntPlugin extends JavaPlugin {
     }
 
     public ConfigManager getConfigManager() { return configManager; }
+    public JsonProfileManager getJsonProfileManager() { return jsonProfileManager; }
     public BedrockMenuService getBedrockMenuService() { return bedrockMenuService; }
     public GameManager getGameManager() { return gameManager; }
     public GameHudService getGameHudService() { return gameHudService; }
